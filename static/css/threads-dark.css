@@ -1,0 +1,257 @@
+body.dark-mode, html.dark-mode {
+  background: #18191a !important;
+  color: #fff !important;
+}
+
+/* Force all cards and their children to be dark in dark mode */
+body.dark-mode .card,
+body.dark-mode .card *,
+body.dark-mode .threads-card,
+body.dark-mode .threads-card *,
+body.dark-mode .bg-white,
+body.dark-mode .bg-light,
+body.dark-mode [style*="background:#fff"],
+body.dark-mode [style*="background-color:#fff"],
+body.dark-mode [style*="background: white"],
+body.dark-mode [style*="background-color: white"] {
+    background-color: #23232a !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+/* Force all text to be white */
+body.dark-mode .text-dark,
+body.dark-mode .text-body,
+body.dark-mode .text-secondary,
+body.dark-mode .form-label,
+body.dark-mode label {
+    color: #fff !important;
+}
+
+/* Muted text */
+body.dark-mode .text-muted {
+    color: #b0b3b8 !important;
+}
+
+/* Even more aggressive dark mode overrides and polish */
+body.dark-mode .form-control,
+body.dark-mode .form-select,
+body.dark-mode .input-group,
+body.dark-mode .input-group-text,
+body.dark-mode .dropdown-menu,
+body.dark-mode .modal-content,
+body.dark-mode .popover,
+body.dark-mode .offcanvas,
+body.dark-mode .alert,
+body.dark-mode .pagination,
+body.dark-mode .page-link,
+body.dark-mode .btn-light,
+body.dark-mode .btn-outline-secondary,
+body.dark-mode .btn-outline-light,
+body.dark-mode .table,
+body.dark-mode .table th,
+body.dark-mode .table td,
+body.dark-mode .list-group-item,
+body.dark-mode .nav-tabs .nav-link,
+body.dark-mode .nav-tabs .nav-link.active {
+    background-color: #23232a !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+body.dark-mode .btn,
+body.dark-mode .btn-primary,
+body.dark-mode .btn-dark {
+    background: #333 !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+body.dark-mode .btn:hover,
+body.dark-mode .btn:focus {
+    background: #444 !important;
+    color: #fff !important;
+    border-color: #8a6cff !important;
+}
+
+body.dark-mode .form-control:focus,
+body.dark-mode .form-select:focus {
+    background: #23232a !important;
+    color: #fff !important;
+    border-color: #8a6cff !important;
+    box-shadow: 0 0 0 0.2rem rgba(138,108,255,0.25) !important;
+}
+
+body.dark-mode .dropdown-item {
+    background: #23232a !important;
+    color: #fff !important;
+}
+
+body.dark-mode .dropdown-item:hover,
+body.dark-mode .dropdown-item:focus {
+    background: #333 !important;
+    color: #fff !important;
+}
+
+body.dark-mode .modal-content {
+    background: #23232a !important;
+    color: #fff !important;
+}
+
+body.dark-mode .border,
+body.dark-mode .border-top,
+body.dark-mode .border-bottom,
+body.dark-mode .border-start,
+body.dark-mode .border-end {
+    border-color: #23232a !important;
+}
+
+/* Home page specific dark mode fixes */
+body.dark-mode .threads-card,
+body.dark-mode .threads-card .card-header,
+body.dark-mode .threads-card .card-body,
+body.dark-mode .threads-card .card-footer,
+body.dark-mode .threads-card .list-group-item,
+body.dark-mode .threads-card .nav-link,
+body.dark-mode .threads-card .badge,
+body.dark-mode .threads-card .form-control,
+body.dark-mode .threads-card .input-group,
+body.dark-mode .threads-card .input-group-text,
+body.dark-mode .threads-card .media-preview,
+body.dark-mode .threads-card .media-upload-group,
+body.dark-mode .threads-feed,
+body.dark-mode .threads-sidebar,
+body.dark-mode .post-thread,
+body.dark-mode .thread-form,
+body.dark-mode .suggestions,
+body.dark-mode .follow-suggestions,
+body.dark-mode .threads-card .text-muted,
+body.dark-mode .threads-card .text-secondary,
+body.dark-mode .threads-card .text-dark {
+    background: #23232a !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+body.dark-mode .threads-card .badge.bg-light,
+body.dark-mode .threads-card .badge.bg-light.text-dark {
+    background: #333 !important;
+    color: #fff !important;
+}
+
+/* Force thread form and all its children to be dark in dark mode */
+body.dark-mode #thread-create-form,
+body.dark-mode #thread-create-form *,
+body.dark-mode .form-control,
+body.dark-mode .thread-input,
+body.dark-mode .media-upload-group,
+body.dark-mode .media-preview,
+body.dark-mode .rounded-4,
+body.dark-mode .rounded-pill {
+    background-color: #23232a !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+body.dark-mode #thread-create-form textarea,
+body.dark-mode #thread-create-form input,
+body.dark-mode #thread-create-form .form-control,
+body.dark-mode #thread-create-form .thread-input {
+    background-color: #23232a !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+body.dark-mode #thread-create-form .text-muted,
+body.dark-mode #thread-create-form small {
+    color: #b0b3b8 !important;
+}
+
+/* Force threads-card and all its children to be dark in dark mode */
+body.dark-mode .threads-card,
+body.dark-mode .threads-card *,
+body.dark-mode .threads-card .rounded-4,
+body.dark-mode .threads-card .border-0,
+body.dark-mode .threads-card .shadow-sm,
+body.dark-mode .threads-card .p-0,
+body.dark-mode .threads-card .mb-4 {
+    background-color: #23232a !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+body.dark-mode .threads-card[style],
+body.dark-mode .threads-card[style] *,
+body.dark-mode .threads-card {
+    background-color: #23232a !important;
+    color: #fff !important;
+    border-color: #23232a !important;
+}
+
+/* Responsive design for threads cards and layout */
+@media (max-width: 991.98px) {
+  .threads-card {
+    border-radius: 1rem !important;
+    margin-bottom: 1.5rem !important;
+    padding: 1rem !important;
+  }
+  .threads-sidebar {
+    margin-top: 2rem !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .container,
+  .container-fluid,
+  .row,
+  .col-12,
+  .col-md-3,
+  .col-md-6,
+  .threads-card,
+  .threads-feed,
+  .threads-sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  .row {
+    flex-direction: column !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .threads-card {
+    border-radius: 0.5rem !important;
+    margin-bottom: 0.5rem !important;
+    padding: 0.5rem !important;
+  }
+  .threads-sidebar {
+    margin-top: 0.5rem !important;
+  }
+  .navbar,
+  .footer {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  .threads-fab {
+    right: 1rem !important;
+    bottom: 1rem !important;
+  }
+}
+
+body { border: 10px solid red !important; }
+
+body.dark-mode .notification-header-card,
+body.dark-mode .notification-header-card *,
+body.dark-mode .repost-header-card,
+body.dark-mode .settings-header,
+body.dark-mode .thread-create-header {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+} 

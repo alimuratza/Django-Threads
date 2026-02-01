@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-md-6 d-flex align-items-center">
+            <div>
+                <h1 class="display-4 fw-bold">About Threads</h1>
+                <p class="lead">A new way to share ideas and connect with others.</p>
+                <p class="mb-4">Threads is a text-based conversation app that helps you share your ideas and connect with your favorite creators and others who care about the same things you do.</p>
+                <div class="d-flex gap-3">
+                    <a href="/register/" class="btn btn-primary rounded-pill px-4 py-2">Join Threads</a>
+                    <a href="{% url 'explore' %}" class="btn btn-outline-primary rounded-pill px-4 py-2">Explore Content</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <img src="{% static 'images/about-hero.jpg' %}" alt="Threads conversations" class="img-fluid rounded-4 shadow-lg">
+        </div>
+    </div>
+    <!-- Our Mission -->
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 class="fw-bold">Our Mission</h2>
+            <p class="lead">Creating a positive community for public conversations</p>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="threads-card h-100 text-center p-4">
+                <div class="mb-3 text-primary">
+                    <i class="bi bi-people-fill" style="font-size: 2.5rem;"></i>
+                </div>
+                <h4>Community</h4>
+                <p>We're building a community where diverse voices can engage in meaningful conversations.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="threads-card h-100 text-center p-4">
+                <div class="mb-3 text-primary">
+                    <i class="bi bi-shield-check" style="font-size: 2.5rem;"></i>
+                </div>
+                <h4>Safety</h4>
+                <p>We prioritize user safety and wellbeing through robust community guidelines and moderation.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="threads-card h-100 text-center p-4">
+                <div class="mb-3 text-primary">
+                    <i class="bi bi-arrows-angle-expand" style="font-size: 2.5rem;"></i>
+                </div>
+                <h4>Innovation</h4>
+                <p>We're constantly evolving our platform to provide the best possible experience for our users.</p>
+            </div>
+        </div>
+    </div>
+    <!-- Features -->
+    <div class="row mb-5 py-5 bg-light rounded-4">
+        <div class="col-12 text-center mb-4">
+            <h2 class="fw-bold">Key Features</h2>
+            <p class="text-muted">What makes Threads special</p>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="d-flex align-items-start">
+                <div class="flex-shrink-0 me-3 text-primary">
+                    <i class="bi bi-chat-square-text" style="font-size: 2rem;"></i>
+                </div>
+                <div>
+                    <h4>Text-Based Conversations</h4>
+                    <p>Share your thoughts through text posts with up to 500 characters, making it easy to express your ideas concisely.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="d-flex align-items-start">
+                <div class="flex-shrink-0 me-3 text-primary">
+                    <i class="bi bi-reply" style="font-size: 2rem;"></i>
+                </div>
+                <div>
+                    <h4>Threaded Replies</h4>
+                    <p>Engage in meaningful conversations with threaded replies that keep discussions organized and easy to follow.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="d-flex align-items-start">
+                <div class="flex-shrink-0 me-3 text-primary">
+                    <i class="bi bi-hash" style="font-size: 2rem;"></i>
+                </div>
+                <div>
+                    <h4>Hashtags</h4>
+                    <p>Discover and join conversations about topics you care about through our powerful hashtag system.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="d-flex align-items-start">
+                <div class="flex-shrink-0 me-3 text-primary">
+                    <i class="bi bi-file-earmark-image" style="font-size: 2rem;"></i>
+                </div>
+                <div>
+                    <h4>Rich Media Sharing</h4>
+                    <p>Enhance your posts with images and videos to better express your ideas and experiences.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Team Section -->
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 class="fw-bold">Our Team</h2>
+            <p class="lead">The people behind Threads</p>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="threads-card p-0 h-100">
+                <img src="{% static 'images/team-1.jpg' %}" class="card-img-top rounded-top-4" alt="Team member">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-1">Sarah Johnson</h5>
+                    <p class="text-muted small">CEO & Founder</p>
+                    <p class="card-text">Visionary leader with 15+ years in social media industry.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="threads-card p-0 h-100">
+                <img src="{% static 'images/team-2.jpg' %}" class="card-img-top rounded-top-4" alt="Team member">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-1">David Chen</h5>
+                    <p class="text-muted small">CTO</p>
+                    <p class="card-text">Engineering expert focused on creating seamless user experiences.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="threads-card p-0 h-100">
+                <img src="{% static 'images/team-3.jpg' %}" class="card-img-top rounded-top-4" alt="Team member">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-1">Maria Rodriguez</h5>
+                    <p class="text-muted small">Head of Design</p>
+                    <p class="card-text">Award-winning designer committed to intuitive user interfaces.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="threads-card p-0 h-100">
+                <img src="{% static 'images/team-4.jpg' %}" class="card-img-top rounded-top-4" alt="Team member">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-1">James Wilson</h5>
+                    <p class="text-muted small">Community Manager</p>
+                    <p class="card-text">Passionate advocate for healthy online conversations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Join Us CTA -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="bg-primary text-white rounded-4 p-5 text-center threads-card border-0">
+                <h2 class="fw-bold mb-3">Join the Conversation Today</h2>
+                <p class="lead mb-4">Connect with millions of users sharing ideas that matter.</p>
+                <a href="/register/" class="btn btn-light btn-lg rounded-pill px-4">Sign Up Now</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

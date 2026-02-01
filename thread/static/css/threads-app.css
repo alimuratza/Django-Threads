@@ -1,0 +1,192 @@
+body {
+  background: #f7f8fa !important;
+}
+
+.threads-navbar {
+  background: #fff;
+  border-bottom: 1px solid #e6e6e6;
+  box-shadow: 0 2px 8px 0 #0001;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.threads-navbar .navbar-brand {
+  font-weight: bold;
+  color: #222 !important;
+  font-size: 1.5rem;
+  letter-spacing: -1px;
+}
+
+.threads-navbar .nav-link {
+  color: #222 !important;
+  font-weight: 500;
+  font-size: 1.1rem;
+  margin-right: 1rem;
+}
+
+.threads-navbar .nav-link.active, .threads-navbar .nav-link:focus {
+  color: #007bff !important;
+}
+
+.threads-fab {
+  position: fixed;
+  right: 2rem;
+  bottom: 2.5rem;
+  z-index: 1050;
+  background: #222;
+  color: #fff;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  box-shadow: 0 4px 16px #0002;
+  border: none;
+  transition: background 0.2s;
+}
+.threads-fab:hover {
+  background: #007bff;
+  color: #fff;
+}
+
+.threads-card {
+  border-radius: 1.5rem;
+  box-shadow: 0 2px 8px #0001;
+  border: none;
+  background: #fff;
+}
+
+.threads-sidebar {
+  background: #fff;
+  border-radius: 1.5rem;
+  box-shadow: 0 2px 8px #0001;
+  border: none;
+  padding: 1.5rem 1rem;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 991px) {
+  .threads-sidebar {
+    display: none;
+  }
+}
+
+/* Like/Comment/Repost button hover effect for feed */
+.threads-feed .btn:hover, .threads-feed .btn.active-like {
+  box-shadow: 0 2px 8px #007bff33;
+  background: #f0f4ff;
+  color: #007bff !important;
+  border-color: #007bff !important;
+  transition: box-shadow 0.2s, background 0.2s, color 0.2s;
+}
+.threads-feed .btn.active-like i {
+  color: #e0245e !important;
+}
+.threads-feed .btn:active {
+  background: #e6f0ff;
+}
+
+/* Switch Account Dropdown Styles */
+.dropdown-submenu .dropdown-menu {
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+}
+
+.dropdown-submenu .dropdown-item {
+    border-radius: 8px;
+    margin: 2px 0;
+}
+
+.dropdown-submenu .dropdown-item:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .dropdown-submenu .dropdown-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-submenu .dropdown-item img {
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.dropdown-submenu .dropdown-item:hover img {
+    border-color: var(--bs-primary);
+}
+
+.dropdown-submenu .dropdown-header {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--bs-gray-600);
+}
+
+.dark-mode .dropdown-submenu .dropdown-header {
+    color: var(--bs-gray-400);
+}
+
+.dropdown-submenu .dropdown-divider {
+    margin: 8px 0;
+    opacity: 0.1;
+}
+
+/* Ensure dropdown stays above other elements */
+.dropdown-submenu .dropdown-menu {
+    z-index: 1050;
+}
+
+/* Switch Account Styles in Settings */
+.list-group-item-action {
+    transition: all 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    margin-bottom: 8px;
+    border-radius: 12px !important;
+}
+
+.list-group-item-action:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .list-group-item-action {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode .list-group-item-action:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.list-group-item-action img {
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.list-group-item-action:hover img {
+    border-color: var(--bs-primary);
+}
+
+.list-group-item-action .bi-check-circle-fill {
+    font-size: 1.2rem;
+}
+
+.dark-mode .notification-header-card {
+  background: linear-gradient(90deg, #23272f 0%, #2d2f36 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px #0006;
+}
+
+.dark-mode .notification-header-card h2,
+.dark-mode .notification-header-card .fw-bold {
+  background: transparent !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.dark-mode .notification-header-card p {
+  background: transparent !important;
+  color: #b0b8c1 !important;
+  box-shadow: none !important;
+}

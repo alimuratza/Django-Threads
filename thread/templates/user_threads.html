@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }}'s Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- User profile sidebar -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <img src="{{ profile_user.profile.avatar.url|default:'https://via.placeholder.com/150' }}" 
+                         class="rounded-circle mb-3" width="150" height="150" 
+                         alt="{{ profile_user.username }}">
+                    <h4>{{ profile_user.username }}</h4>
+                    
+                    {% if profile_user.profile.bio %}
+                    <p class="text-muted mb-3">{{ profile_user.profile.bio }}</p>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="px-3 border-end">
+                            <div class="fw-bold">{{ threads.count }}</div>
+                            <div class="text-muted small">Threads</div>
+                        </div>
+                        <div class="px-3 border-end">
+                            <div class="fw-bold">{{ profile_user.profile.follower_count }}</div>
+                            <div class="text-muted small">Followers</div>
+                        </div>
+                        <div class="px-3">
+                            <div class="fw-bold">{{ profile_user.profile.following_count }}</div>
+                            <div class="text-muted small">Following</div>
+                        </div>
+                    </div>
+                    
+                    {% if profile_user.profile.location %}
+                    <p class="mb-1 small">
+                        <i class="bi bi-geo-alt"></i> {{ profile_user.profile.location }}
+                    </p>
+                    {% endif %}
+                    
+                    {% if profile_user.profile.website %}
+                    <p class="mb-1 small">
+                        <i class="bi bi-link-45deg"></i> 
+                        <a href="{{ profile_user.profile.website }}" target="_blank">{{ profile_user.profile.website }}</a>
+                    </p>
+                    {% endif %}
+                    
+                    <p class="mb-3 small text-muted">
+                        <i class="bi bi-calendar3"></i> Joined {{ profile_user.date_joined|date:"F Y" }}
+                    </p>
+                    
+                    {% if user != profile_user %}
+                    <div class="d-grid gap-2">
+                        {% if user.is_authenticated %}
+                            {% if user in profile_user.profile.followers.all %}
+                            <form action="{% url 'unfollow_user' profile_user.username %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-primary">Unfollow</button>
+                            </form>
+                            {% else %}
+                            <form action="{% url 'follow_user' profile_user.username %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary">Follow</button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- User threads -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ profile_user.username }}'s Threads</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if threads %}
+                        <div class="list-group list-group-flush">
+                            {% for thread in threads %}
+                            <div class="list-group-item p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ thread.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" 
+                                             class="rounded-circle me-2" width="40" height="40" 
+                                             alt="{{ thread.author.username }}">
+                                        <div>
+                                            <h6 class="mb-0">{{ thread.author.username }}</h6>
+                                            <small class="text-muted">{{ thread.created_at|date:"M d, Y" }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <p>{{ thread.content|truncatechars:200 }}</p>
+                                
+                                {% if thread.media %}
+                                <div class="mb-2">
+                                    {% if thread.is_image %}
+                                    <img src="{{ thread.media.url }}" class="img-fluid rounded" style="max-height: 200px;" alt="Thread media">
+                                    {% else %}
+                                    <video src="{{ thread.media.url }}" class="img-fluid rounded" style="max-height: 200px;" controls></video>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                
+                                {% if thread.hashtags.exists %}
+                                <div class="mb-2">
+                                    {% for hashtag in thread.hashtags.all %}
+                                    <a href="{% url 'hashtag-threads' hashtag.tag %}" class="badge bg-primary text-decoration-none me-1">#{{ hashtag.tag }}</a>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                
+                                <div class="d-flex mt-2">
+                                    <a href="{% url 'thread-like' thread.id %}" class="btn btn-sm {% if user in thread.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %} me-2">
+                                        <i class="bi bi-heart"></i> {{ thread.likes.count }}
+                                    </a>
+                                    <a href="{% url 'thread-detail' thread.id %}" class="btn btn-sm btn-outline-primary me-2">
+                                        <i class="bi bi-chat"></i> {{ thread.replies.count }}
+                                    </a>
+                                    <a href="{% url 'thread-repost' thread.id %}" class="btn btn-sm btn-outline-success me-2">
+                                        <i class="bi bi-arrow-repeat"></i> {{ thread.reposts.count }}
+                                    </a>
+                                    <a href="{% url 'thread-detail' thread.id %}" class="btn btn-sm btn-link ms-auto">View Thread</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-chat-square-text text-muted" style="font-size: 3rem;"></i>
+                            <p class="mt-3 text-muted">{{ profile_user.username }} hasn't posted any threads yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            {% if threads.has_other_pages %}
+            <nav aria-label="Thread pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if threads.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ threads.previous_page_number }}">Previous</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for i in threads.paginator.page_range %}
+                    {% if threads.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if threads.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ threads.next_page_number }}">Next</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Verify 2FA{% endblock %}
+{% block content %}
+<style>
+    body.verify-2fa-bg {
+        background: linear-gradient(135deg, #6a82fb 0%, #fc5c7d 100%) !important;
+        min-height: 100vh;
+    }
+    .glass-card {
+        background: rgba(255,255,255,0.15);
+        box-shadow: 0 8px 32px 0 rgba(31,38,135,0.18);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 1.25rem;
+        border: 1px solid rgba(255,255,255,0.18);
+    }
+    .verify-2fa-icon {
+        font-size: 3rem;
+        color: #6a82fb;
+        animation: bounce 1.2s infinite alternate;
+    }
+    @keyframes bounce {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(-10px); }
+    }
+    .form-control:focus {
+        border-color: #6a82fb;
+        box-shadow: 0 0 0 0.2rem rgba(106,130,251,0.15);
+        background: rgba(255,255,255,0.7);
+    }
+    .btn-gradient {
+        background: linear-gradient(90deg, #6a82fb 0%, #fc5c7d 100%);
+        color: #fff;
+        border: none;
+        transition: box-shadow 0.2s;
+        box-shadow: 0 2px 8px rgba(106,130,251,0.15);
+    }
+    .btn-gradient:hover, .btn-gradient:focus {
+        box-shadow: 0 4px 16px rgba(252,92,125,0.18);
+        color: #fff;
+    }
+    .btn-link {
+        color: #6a82fb;
+        font-weight: 500;
+    }
+    .btn-link:hover {
+        color: #fc5c7d;
+        text-decoration: underline;
+    }
+    /* Loading overlay styles */
+    .loading-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(255,255,255,0.85);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+    .loading-overlay.show {
+        display: flex;
+    }
+    .loading-container {
+        text-align: center;
+    }
+    .loading-icon {
+        font-size: 3rem;
+        color: #6a82fb;
+        animation: spin 1.2s linear infinite;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .loading-text {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #222;
+        margin-top: 1rem;
+    }
+    .loading-subtext {
+        color: #6a82fb;
+        font-size: 1rem;
+        margin-bottom: 1rem;
+    }
+    .loading-dots {
+        display: flex;
+        justify-content: center;
+        margin-top: 0.5rem;
+    }
+    .loading-dot {
+        width: 10px; height: 10px;
+        background: #6a82fb;
+        border-radius: 50%;
+        margin: 0 3px;
+        animation: loading-dot-bounce 1s infinite alternate;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes loading-dot-bounce {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(-8px); }
+    }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.body.classList.add('verify-2fa-bg');
+    const resendBtn = document.getElementById('resendBtn');
+    const codeInput = document.getElementById('code');
+    const form = document.getElementById('verify2faForm');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    let isResend = false;
+
+    if (resendBtn && codeInput) {
+        resendBtn.addEventListener('click', function() {
+            codeInput.removeAttribute('required');
+            isResend = true;
+        });
+    }
+    if (form && loadingOverlay) {
+        form.addEventListener('submit', function(e) {
+            if (!isResend) {
+                e.preventDefault();
+                loadingOverlay.classList.add('show');
+                setTimeout(() => {
+                    form.submit();
+                }, 250); // 250ms delay to show animation
+            } else {
+                isResend = false; // reset for next submit
+            }
+        });
+    }
+});
+</script>
+<!-- Loading Animation Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-container">
+        <div class="loading-icon">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+        <div class="loading-text">Verifying Code...</div>
+        <div class="loading-subtext">Logging you in...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+</div>
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card glass-card border-0 shadow-lg" style="max-width: 420px; width: 100%;">
+        <div class="card-header bg-transparent text-center border-0" style="border-radius: 1.25rem 1.25rem 0 0;">
+            <div class="mb-2">
+                <i class="bi bi-shield-lock verify-2fa-icon"></i>
+            </div>
+            <h4 class="mb-0 fw-bold" style="color:#222;">Two-Factor Authentication</h4>
+            <small class="text-muted">Enter the code sent to your email</small>
+        </div>
+        <div class="card-body p-4">
+            {% if error %}
+                <div class="alert alert-danger text-center">{{ error }}</div>
+            {% endif %}
+            {% if resent %}
+                <div class="alert alert-success text-center">A new code has been sent to your email.</div>
+            {% endif %}
+            <form method="post" id="verify2faForm" autocomplete="off">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="code" class="form-label">6-digit Code</label>
+                    <input type="text" name="code" id="code" class="form-control form-control-lg text-center" required maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="------" style="font-size: 1.5rem; letter-spacing: 0.5rem; background:rgba(255,255,255,0.7);">
+                </div>
+                <div class="d-grid gap-2 mb-2">
+                    <button type="submit" class="btn btn-gradient btn-lg">Verify</button>
+                </div>
+                <div class="text-center mb-2">
+                    <button type="submit" name="resend" value="1" class="btn btn-link text-decoration-none" id="resendBtn">Resend Code</button>
+                </div>
+            </form>
+            <div class="text-center mt-3">
+                <small class="text-muted">Didn't get the code? Check your spam folder or click Resend.</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

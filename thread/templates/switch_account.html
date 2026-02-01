@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Switch Account{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title text-center mb-4">Switch Account</h2>
+                    
+                    {% if previous_accounts %}
+                        <div class="list-group mb-4">
+                            {% for account in previous_accounts %}
+                                <a href="{% url 'switch_account' %}?username={{ account.username }}" 
+                                   class="list-group-item list-group-item-action d-flex align-items-center">
+                                    <img src="{{ account.avatar_url }}" 
+                                         alt="{{ account.username }}" 
+                                         class="rounded-circle me-3"
+                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0">{{ account.username }}</h6>
+                                    </div>
+                                    {% if request.user.username == account.username %}
+                                        <i class="bi bi-check-circle-fill text-primary ms-2"></i>
+                                    {% endif %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            No previous accounts found. Log in with a different account to add it here.
+                        </div>
+                    {% endif %}
+                    
+                    <div class="text-center">
+                        <a href="{% url 'logout_and_save_account' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Account
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Base styles */
+.list-group-item {
+    transition: all 0.2s ease;
+    border: 1px solid rgba(0,0,0,0.1);
+    padding: 1rem;
+}
+
+.list-group-item:hover {
+    transform: translateX(5px);
+}
+
+.list-group-item img {
+    border: 2px solid #dee2e6;
+}
+
+.btn-primary {
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+}
+
+.bi-check-circle-fill {
+    font-size: 1.2rem;
+}
+
+/* Dark mode specific overrides */
+body.dark-mode .list-group-item {
+    background-color: #000 !important;
+    border-color: #23232a !important;
+    color: #fff !important;
+}
+
+body.dark-mode .list-group-item:hover {
+    background-color: #23232a !important;
+}
+
+body.dark-mode .list-group-item img {
+    border-color: #23232a !important;
+}
+
+body.dark-mode .alert-info {
+    background-color: #23232a !important;
+    border-color: #23232a !important;
+    color: #fff !important;
+}
+
+body.dark-mode .card {
+    background-color: #000 !important;
+    border-color: #23232a !important;
+}
+
+body.dark-mode .card-title {
+    color: #fff !important;
+}
+
+body.dark-mode .text-primary {
+    color: #8a6cff !important;
+}
+
+body.dark-mode .btn-primary {
+    background: linear-gradient(90deg, #8a6cff 0%, #6c47ff 100%) !important;
+    border-color: #8a6cff !important;
+    color: #fff !important;
+}
+
+body.dark-mode .btn-primary:hover {
+    background: linear-gradient(90deg, #6c47ff 0%, #8a6cff 100%) !important;
+}
+</style>
+{% endblock %} 

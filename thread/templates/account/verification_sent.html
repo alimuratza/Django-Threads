@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}Verification Email Sent | Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0"><i class="bi bi-envelope-paper me-2"></i>Email Verification Sent</h3>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-success text-center">
+                        <i class="bi bi-check-circle me-2"></i>
+                        {% trans "A verification email has been sent to your email address. Please check your inbox and click the link to verify your account." %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="/login/" class="btn btn-outline-primary">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Back to Login
+                        </a>
+                    </div>
+                    <div class="text-center mt-4">
+                        <form method="post" action="">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link">{% trans "Resend verification email" %}</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

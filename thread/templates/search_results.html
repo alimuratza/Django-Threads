@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Search Results{% if query %} for "{{ query }}"{% endif %}</h2>
+    <hr>
+    {% if results %}
+        <ul class="list-group">
+            {% for thread in results %}
+                <li class="list-group-item">
+                    <a href="{% url 'thread_detail' thread.pk %}"><strong>{{ thread.title }}</strong></a>
+                    <span class="text-muted">by {{ thread.author.username }} on {{ thread.created_at|date:"M d, Y H:i" }}</span>
+                    <p>{{ thread.content|truncatewords:30 }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No results found.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+/* Modern Threads-style form design */
+.thread-input {
+  background: #f5f5f5 !important;
+  border: none !important;
+  border-radius: 2rem !important;
+  font-size: 1.1rem;
+  box-shadow: none !important;
+  padding: 0.75rem 1.5rem !important;
+  transition: box-shadow 0.2s, border 0.2s;
+}
+.thread-input:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px #007bff33 !important;
+  border: 1.5px solid #007bff !important;
+  background: #fff !important;
+}
+
+/* For textarea and file input */
+textarea.thread-input {
+  border-radius: 1.5rem !important;
+  min-height: 60px;
+  resize: none;
+}
+
+input[type="file"].thread-input {
+  border-radius: 1.5rem !important;
+  background: #f5f5f5 !important;
+}
+
+/* Checkbox and radio */
+.form-check-input.thread-input {
+  accent-color: #007bff;
+  width: 1.5em;
+  height: 1.5em;
+}
+
+/* Remove default select arrow for a cleaner look */
+select.thread-input {
+  background-image: none !important;
+}

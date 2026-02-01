@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Privacy Policy | Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="threads-card p-0">
+                <div class="bg-primary text-white rounded-top-4 px-4 py-3">
+                    <h1 class="h3 mb-0">Privacy Policy</h1>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">Last Updated: {% now "F j, Y" %}</p>
+                    
+                    <div class="mb-5">
+                        <h5>1. Introduction</h5>
+                        <p>At Threads, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website, mobile application, and other online services (collectively, the "Service"). Please read this Privacy Policy carefully. By using the Service, you consent to the data practices described in this policy.</p>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>2. Information We Collect</h5>
+                        
+                        <h6 class="mt-4">2.1 Personal Data</h6>
+                        <p>We may collect personal data that you provide to us, such as:</p>
+                        <ul>
+                            <li>Account information (name, email address, username, password)</li>
+                            <li>Profile information (profile picture, bio, location)</li>
+                            <li>Content you post (threads, comments, media uploads)</li>
+                            <li>Communications (messages, feedback, support inquiries)</li>
+                            <li>Survey responses or contest entries</li>
+                        </ul>
+                        
+                        <h6 class="mt-4">2.2 Automatically Collected Information</h6>
+                        <p>When you use our Service, we may automatically collect certain information, including:</p>
+                        <ul>
+                            <li>Device information (device type, operating system, browser type)</li>
+                            <li>Log data (IP address, access times, pages viewed)</li>
+                            <li>Location information (general location based on IP address)</li>
+                            <li>Usage information (interactions with the Service, search queries)</li>
+                            <li>Cookies and similar technologies</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>3. How We Use Your Information</h5>
+                        <p>We may use the information we collect for various purposes, including to:</p>
+                        <ul>
+                            <li>Provide, maintain, and improve the Service</li>
+                            <li>Create and maintain your account</li>
+                            <li>Process transactions</li>
+                            <li>Send notifications and updates about the Service</li>
+                            <li>Respond to your comments, questions, and requests</li>
+                            <li>Monitor and analyze trends, usage, and activities</li>
+                            <li>Detect, prevent, and address technical issues</li>
+                            <li>Personalize your experience</li>
+                            <li>Comply with legal obligations</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>4. Sharing Your Information</h5>
+                        <p>We may share your information in the following situations:</p>
+                        <ul>
+                            <li><strong>With Your Consent:</strong> We may share information with third parties when you consent to such sharing.</li>
+                            <li><strong>With Service Providers:</strong> We may share information with third-party vendors who provide services on our behalf.</li>
+                            <li><strong>For Legal Reasons:</strong> We may disclose information if required to do so by law or in response to valid legal requests.</li>
+                            <li><strong>Business Transfers:</strong> If we are involved in a merger, acquisition, or asset sale, your information may be transferred as part of that transaction.</li>
+                            <li><strong>Public Content:</strong> Any information you post publicly on the Service will be visible to other users.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>5. Data Security</h5>
+                        <p>We implement appropriate technical and organizational measures to protect the security of your personal information. However, please be aware that no method of transmission over the internet or electronic storage is 100% secure, and we cannot guarantee absolute security.</p>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>6. Your Data Protection Rights</h5>
+                        <p>Depending on your location, you may have certain rights regarding your personal information, such as:</p>
+                        <ul>
+                            <li>The right to access your personal information</li>
+                            <li>The right to rectify inaccurate information</li>
+                            <li>The right to request deletion of your information</li>
+                            <li>The right to restrict or object to processing</li>
+                            <li>The right to data portability</li>
+                            <li>The right to withdraw consent</li>
+                        </ul>
+                        <p>To exercise any of these rights, please contact us using the information provided at the end of this Privacy Policy.</p>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>7. Children's Privacy</h5>
+                        <p>The Service is not directed to individuals under the age of 13. We do not knowingly collect personal information from children under 13. If you become aware that a child has provided us with personal information without parental consent, please contact us, and we will take steps to remove such information.</p>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>8. International Data Transfers</h5>
+                        <p>Your information may be transferred to and processed in countries other than the country in which you reside. These countries may have data protection laws that are different from the laws of your country. We take appropriate measures to ensure that your personal information remains protected in accordance with this Privacy Policy.</p>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>9. Changes to This Privacy Policy</h5>
+                        <p>We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date. You are advised to review this Privacy Policy periodically for any changes.</p>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5>10. Contact Us</h5>
+                        <p>If you have any questions about this Privacy Policy, please contact us at:</p>
+                        <p>Email: privacy@threads.com<br>
+                        Address: 123 Thread Street, San Francisco, CA 94105</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Privacy Controls</h5>
+                </div>
+                <div class="card-body">
+                    <p>You can adjust your privacy settings in your account to control who can see your content and how your information is used.</p>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'settings' %}" class="btn btn-primary w-100">Manage Privacy Settings</a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary w-100">Log In to Manage Privacy</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Related Policies</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'terms' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-file-text me-3 text-primary"></i>
+                        Terms of Service
+                    </a>
+                    <a href="{% url 'community_guidelines' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-people me-3 text-primary"></i>
+                        Community Guidelines
+                    </a>
+                    <a href="{% url 'cookie_policy' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-cookie me-3 text-primary"></i>
+                        Cookie Policy
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <p>If you have questions about our Privacy Policy or need assistance, we're here to help.</p>
+                    <a href="{% url 'contact' %}" class="btn btn-primary w-100">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Interact with Thread{% endblock %}
+
+{% block extra_css %}
+<style>
+    .interaction-options .form-check {
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .interaction-options .form-check:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .interaction-options .form-check-input:checked ~ .form-check-label {
+        font-weight: bold;
+    }
+    
+    .interaction-section {
+        display: none;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .interaction-section.active {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Original Thread -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ thread.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" 
+                             class="rounded-circle me-2" width="40" height="40" 
+                             alt="{{ thread.author.username }}">
+                        <div>
+                            <h6 class="mb-0">{{ thread.author.username }}</h6>
+                            <small class="text-muted">{{ thread.created_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p>{{ thread.content }}</p>
+                    
+                    {% if thread.media %}
+                    <div class="mt-2">
+                        {% if thread.is_image %}
+                        <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                        {% else %}
+                        <video src="{{ thread.media.url }}" class="img-fluid rounded" controls></video>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if thread.hashtags.exists %}
+                    <div class="mt-3">
+                        {% for hashtag in thread.hashtags.all %}
+                        <a href="{% url 'hashtag-threads' hashtag.tag %}" class="badge bg-primary text-decoration-none me-1">#{{ hashtag.tag }}</a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex align-items-center">
+                        <span class="me-3">
+                            <i class="bi bi-heart"></i> {{ thread.likes.count }} likes
+                        </span>
+                        <span class="me-3">
+                            <i class="bi bi-chat"></i> {{ thread.replies.count }} replies
+                        </span>
+                        <span>
+                            <i class="bi bi-arrow-repeat"></i> {{ thread.reposts.count }} reposts
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Interaction Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Interact with this Thread</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'thread-interaction' thread.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="thread_id" id="id_thread_id" value="{{ thread.id }}">
+                        
+                        <div class="mb-4 interaction-options">
+                            <label class="form-label">Choose interaction type:</label>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input interaction-radio" type="radio" name="interaction_type" 
+                                               id="id_interaction_type_0" value="like" checked>
+                                        <label class="form-check-label" for="id_interaction_type_0">
+                                            <i class="bi bi-heart text-danger"></i> Like
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input interaction-radio" type="radio" name="interaction_type" 
+                                               id="id_interaction_type_1" value="comment">
+                                        <label class="form-check-label" for="id_interaction_type_1">
+                                            <i class="bi bi-chat text-primary"></i> Comment
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input interaction-radio" type="radio" name="interaction_type" 
+                                               id="id_interaction_type_2" value="repost">
+                                        <label class="form-check-label" for="id_interaction_type_2">
+                                            <i class="bi bi-arrow-repeat text-success"></i> Repost
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input interaction-radio" type="radio" name="interaction_type" 
+                                               id="id_interaction_type_3" value="share">
+                                        <label class="form-check-label" for="id_interaction_type_3">
+                                            <i class="bi bi-share text-info"></i> Share
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Comment Section -->
+                        <div id="comment-section" class="interaction-section">
+                            <div class="mb-3">
+                                <label for="id_comment_content" class="form-label">Write your comment:</label>
+                                <textarea name="comment_content" id="id_comment_content" class="form-control" rows="3" placeholder="What are your thoughts on this thread?"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Repost Section -->
+                        <div id="repost-section" class="interaction-section">
+                            <div class="mb-3">
+                                <label for="id_repost_comment" class="form-label">Add a comment to your repost (optional):</label>
+                                <textarea name="repost_comment" id="id_repost_comment" class="form-control" rows="3" placeholder="Add your thoughts when reposting..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Share Section -->
+                        <div id="share-section" class="interaction-section">
+                            <div class="mb-3">
+                                <label class="form-label">Share to:</label>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="share_platforms" value="twitter" id="share-twitter">
+                                        <label class="form-check-label" for="share-twitter">
+                                            <i class="bi bi-twitter text-info"></i> Twitter
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="share_platforms" value="facebook" id="share-facebook">
+                                        <label class="form-check-label" for="share-facebook">
+                                            <i class="bi bi-facebook text-primary"></i> Facebook
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="share_platforms" value="linkedin" id="share-linkedin">
+                                        <label class="form-check-label" for="share-linkedin">
+                                            <i class="bi bi-linkedin text-primary"></i> LinkedIn
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="share_platforms" value="email" id="share-email">
+                                        <label class="form-check-label" for="share-email">
+                                            <i class="bi bi-envelope text-danger"></i> Email
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="share_platforms" value="whatsapp" id="share-whatsapp">
+                                        <label class="form-check-label" for="share-whatsapp">
+                                            <i class="bi bi-whatsapp text-success"></i> WhatsApp
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_share_message" class="form-label">Add a message (optional):</label>
+                                <textarea name="share_message" id="id_share_message" class="form-control" rows="2" placeholder="Add a message when sharing..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <a href="{% url 'thread-detail' thread.id %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get all the radio buttons and sections
+        const radioButtons = document.querySelectorAll('.interaction-radio');
+        const sections = {
+            'like': null, // Like doesn't have a dedicated section
+            'comment': document.getElementById('comment-section'),
+            'repost': document.getElementById('repost-section'),
+            'share': document.getElementById('share-section')
+        };
+        
+        // Function to show the appropriate section
+        function showSection(value) {
+            // Hide all sections first
+            for (const key in sections) {
+                if (sections[key]) {
+                    sections[key].classList.remove('active');
+                }
+            }
+            
+            // Show the selected section
+            if (sections[value]) {
+                sections[value].classList.add('active');
+            }
+        }
+        
+        // Initial setup - show the section for the checked radio
+        for (const radio of radioButtons) {
+            if (radio.checked) {
+                showSection(radio.value);
+            }
+            
+            // Add event listeners
+            radio.addEventListener('change', function() {
+                showSection(this.value);
+            });
+        }
+    });
+</script>
+{% endblock %} 

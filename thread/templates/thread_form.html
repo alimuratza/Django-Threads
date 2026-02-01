@@ -1,0 +1,478 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit Thread{% else %}New Thread{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/thread-create.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <!-- Header Section -->
+            <div class="thread-create-header mb-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="header-icon-wrapper">
+                        <i class="bi bi-pencil-square fs-1 text-primary"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-1 fw-bold">{% if form.instance.pk %}Edit Thread{% else %}Create New Thread{% endif %}</h2>
+                        <p class="mb-0 text-muted">Share your thoughts with the world</p>
+                    </div>
+                </div>
+                <div class="progress-bar-wrapper">
+                    <div class="progress" style="height: 4px;">
+                        <div class="progress-bar" role="progressbar" style="width: 0%" id="formProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="thread-create-card">
+                <form method="post" enctype="multipart/form-data" id="threadForm">
+                    {% csrf_token %}
+                    
+                    <!-- Content Section -->
+                    <div class="form-section mb-4">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="bi bi-chat-text"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">What's on your mind?</h5>
+                                <p class="mb-0 text-muted">Share your thoughts, ideas, or experiences</p>
+                            </div>
+                        </div>
+                        <div class="form-content">
+                            <div class="content-input-wrapper">
+                                {{ form.content }}
+                                <div class="character-counter">
+                                    <span id="charCount">0</span>/500
+                                </div>
+                            </div>
+                            {% if form.content.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                {{ form.content.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Media Section -->
+                    <div class="form-section mb-4">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="bi bi-image"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Add Media (Optional)</h5>
+                                <p class="mb-0 text-muted">Images, videos, or documents</p>
+                            </div>
+                        </div>
+                        <div class="form-content">
+                            <div class="media-upload-zone" id="mediaUploadZone">
+                                <div class="upload-placeholder" id="uploadPlaceholder">
+                                    <i class="bi bi-cloud-upload fs-1 text-muted mb-3"></i>
+                                    <h6 class="text-muted mb-2">Drag & drop files here</h6>
+                                    <p class="text-muted mb-3">or click to browse</p>
+                                    <button type="button" class="btn btn-outline-primary rounded-pill" onclick="document.getElementById('id_media_files').click()">
+                                        <i class="bi bi-plus-lg me-2"></i>Choose Files
+                                    </button>
+                                </div>
+                                <input type="file" name="media_files" id="id_media_files" class="form-control thread-input border-0 rounded-4 px-4 py-3" accept="image/*,video/*" multiple>
+                                <div class="media-preview" id="mediaPreview"></div>
+                            </div>
+                            <div class="mt-2">
+                                <label>Or upload a single file (legacy):</label>
+                                {{ form.media }}
+                            </div>
+                            {% if form.media.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                {{ form.media.errors }}
+                            </div>
+                            {% endif %}
+                            {% if form.media_files.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                {{ form.media_files.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Hashtags Section -->
+                    <div class="form-section mb-4">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="bi bi-hash"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Add Hashtags (Optional)</h5>
+                                <p class="mb-0 text-muted">Help others discover your content</p>
+                            </div>
+                        </div>
+                        <div class="form-content">
+                            <div class="hashtags-input-wrapper">
+                                {{ form.hashtags }}
+                                <div class="hashtags-suggestions" id="hashtagSuggestions">
+                                    <div class="suggestion-title">Popular hashtags:</div>
+                                    <div class="suggestion-tags">
+                                        <span class="hashtag-suggestion" data-hashtag="#tech">#tech</span>
+                                        <span class="hashtag-suggestion" data-hashtag="#news">#news</span>
+                                        <span class="hashtag-suggestion" data-hashtag="#lifestyle">#lifestyle</span>
+                                        <span class="hashtag-suggestion" data-hashtag="#food">#food</span>
+                                        <span class="hashtag-suggestion" data-hashtag="#travel">#travel</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="text-muted">Separate hashtags with spaces (e.g., #tech #news)</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="form-actions">
+                        <div class="d-flex gap-3 justify-content-between align-items-center">
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'thread_list' %}" class="btn btn-outline-secondary rounded-pill">
+                                    <i class="bi bi-arrow-left me-2"></i>Cancel
+                                </a>
+                                <button type="button" class="btn btn-outline-primary rounded-pill" id="previewBtn">
+                                    <i class="bi bi-eye me-2"></i>Preview
+                                </button>
+                            </div>
+                            <button type="submit" class="btn btn-primary rounded-pill submit-btn" id="submitBtn">
+                                <i class="bi bi-send me-2"></i>
+                                {% if form.instance.pk %}Update Thread{% else %}Post Thread{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thread Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-thread">
+                    <div class="preview-header">
+                        <img src="{{ user.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-3" width="48" height="48" alt="{{ user.username }}">
+                        <div>
+                            <h6 class="mb-0 fw-bold">{{ user.username }}</h6>
+                            <small class="text-muted">Just now</small>
+                        </div>
+                    </div>
+                    <div class="preview-content" id="previewContent"></div>
+                    <div class="preview-media" id="previewMedia"></div>
+                    <div class="preview-hashtags" id="previewHashtags"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Function to get CSRF token from cookies
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Function to update CSRF token
+function updateCSRFToken() {
+    const csrfToken = getCookie('csrftoken');
+    if (csrfToken) {
+        const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (csrfInput) {
+            csrfInput.value = csrfToken;
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Update CSRF token on page load
+    updateCSRFToken();
+    
+    const contentInput = document.getElementById('{{ form.content.id_for_label }}');
+    const charCount = document.getElementById('charCount');
+    const formProgress = document.getElementById('formProgress');
+    const mediaInput = document.getElementById('{{ form.media.id_for_label }}');
+    const mediaPreview = document.getElementById('mediaPreview');
+    const uploadZone = document.getElementById('mediaUploadZone');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const hashtagsInput = document.getElementById('{{ form.hashtags.id_for_label }}');
+    const hashtagSuggestions = document.querySelectorAll('.hashtag-suggestion');
+    const previewBtn = document.getElementById('previewBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const mediaFilesInput = document.getElementById('id_media_files');
+
+    // Character counter
+    contentInput.addEventListener('input', function() {
+        const length = this.value.length;
+        charCount.textContent = length;
+        
+        // Update progress bar
+        const progress = Math.min((length / 500) * 100, 100);
+        formProgress.style.width = progress + '%';
+        
+        // Change progress bar color based on length
+        if (length > 400) {
+            formProgress.className = 'progress-bar bg-warning';
+        } else if (length > 300) {
+            formProgress.className = 'progress-bar bg-info';
+        } else {
+            formProgress.className = 'progress-bar bg-primary';
+        }
+    });
+
+    // Media upload handling
+    mediaInput.addEventListener('change', function() {
+        handleFileSelect(this.files[0]);
+    });
+
+    // Drag and drop functionality
+    uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('drag-over');
+    });
+
+    uploadZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+    });
+
+    uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileSelect(files[0]);
+            mediaInput.files = files;
+        }
+    });
+
+    function handleFileSelect(file) {
+        if (file) {
+            uploadPlaceholder.style.display = 'none';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (file.type.startsWith('image/')) {
+                    mediaPreview.innerHTML = `
+                        <div class="media-item">
+                            <img src="${e.target.result}" class="img-fluid rounded" alt="Preview">
+                            <button type="button" class="remove-media" onclick="removeMedia()">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    `;
+                } else if (file.type.startsWith('video/')) {
+                    mediaPreview.innerHTML = `
+                        <div class="media-item">
+                            <video src="${e.target.result}" class="img-fluid rounded" controls></video>
+                            <button type="button" class="remove-media" onclick="removeMedia()">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    mediaPreview.innerHTML = `
+                        <div class="media-item">
+                            <div class="file-preview">
+                                <i class="bi bi-file-earmark fs-1 text-muted"></i>
+                                <span class="file-name">${file.name}</span>
+                            </div>
+                            <button type="button" class="remove-media" onclick="removeMedia()">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    window.removeMedia = function() {
+        mediaInput.value = '';
+        mediaPreview.innerHTML = '';
+        uploadPlaceholder.style.display = 'block';
+    };
+
+    // Handle multiple file input (media_files) preview
+    if (mediaFilesInput) {
+        mediaFilesInput.addEventListener('change', function() {
+            mediaPreview.innerHTML = '';
+            if (this.files.length > 0) {
+                uploadPlaceholder.style.display = 'none';
+                Array.from(this.files).forEach((file, idx) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        let previewHtml = '';
+                        if (file.type.startsWith('image/')) {
+                            previewHtml = `
+                                <div class="media-item">
+                                    <img src="${e.target.result}" class="img-fluid rounded" alt="Preview">
+                                    <button type="button" class="remove-media" onclick="removeMediaFile(${idx})">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            `;
+                        } else if (file.type.startsWith('video/')) {
+                            previewHtml = `
+                                <div class="media-item">
+                                    <video src="${e.target.result}" class="img-fluid rounded" controls></video>
+                                    <button type="button" class="remove-media" onclick="removeMediaFile(${idx})">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            `;
+                        } else {
+                            previewHtml = `
+                                <div class="media-item">
+                                    <div class="file-preview">
+                                        <i class="bi bi-file-earmark fs-1 text-muted"></i>
+                                        <span class="file-name">${file.name}</span>
+                                    </div>
+                                    <button type="button" class="remove-media" onclick="removeMediaFile(${idx})">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                        mediaPreview.innerHTML += previewHtml;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                uploadPlaceholder.style.display = 'block';
+            }
+        });
+    }
+
+    // Remove a specific file from the multiple file input
+    window.removeMediaFile = function(idx) {
+        if (!mediaFilesInput.files.length) return;
+        const dt = new DataTransfer();
+        Array.from(mediaFilesInput.files).forEach((file, i) => {
+            if (i !== idx) dt.items.add(file);
+        });
+        mediaFilesInput.files = dt.files;
+        mediaFilesInput.dispatchEvent(new Event('change'));
+    };
+
+    // Hashtag suggestions
+    hashtagSuggestions.forEach(suggestion => {
+        suggestion.addEventListener('click', function() {
+            const hashtag = this.getAttribute('data-hashtag');
+            const currentValue = hashtagsInput.value;
+            if (currentValue.includes(hashtag)) {
+                return;
+            }
+            hashtagsInput.value = currentValue ? currentValue + ' ' + hashtag : hashtag;
+        });
+    });
+
+    // Preview functionality
+    previewBtn.addEventListener('click', function() {
+        const content = contentInput.value;
+        const hashtags = hashtagsInput.value;
+        
+        document.getElementById('previewContent').innerHTML = content.replace(/\n/g, '<br>');
+        document.getElementById('previewHashtags').innerHTML = hashtags.split(' ').filter(tag => tag.startsWith('#')).map(tag => `<span class="badge bg-primary me-1">${tag}</span>`).join('');
+        
+        if (mediaPreview.innerHTML) {
+            document.getElementById('previewMedia').innerHTML = mediaPreview.innerHTML;
+        }
+        
+        new bootstrap.Modal(document.getElementById('previewModal')).show();
+    });
+
+    // Form submission
+    const threadForm = document.getElementById('threadForm');
+    
+    threadForm.addEventListener('submit', function(e) {
+        // Prevent multiple submissions
+        if (threadForm.classList.contains('submitting')) {
+            e.preventDefault();
+            return false;
+        }
+        
+        // Update CSRF token before submission
+        updateCSRFToken();
+        
+        // Get the CSRF token
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        console.log('CSRF Token:', csrfToken ? 'Present' : 'Missing');
+        console.log('Content value:', contentInput.value);
+        console.log('Media file:', mediaInput.files[0] ? mediaInput.files[0].name : 'No file selected');
+        console.log('Hashtags value:', hashtagsInput.value);
+        
+        // Show loading state
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Posting...';
+        submitBtn.disabled = true;
+        submitBtn.classList.add('loading');
+        
+        // Disable only non-essential form inputs during submission
+        // DO NOT disable content, hashtags, media, or CSRF token fields
+        const formInputs = threadForm.querySelectorAll('input, textarea, button');
+        formInputs.forEach(input => {
+            if (input !== submitBtn && 
+                input.name !== 'csrfmiddlewaretoken' && 
+                input.name !== 'content' && 
+                input.name !== 'hashtags' &&
+                input.name !== 'media') {
+                input.disabled = true;
+            }
+        });
+        
+        // Add loading class to form
+        threadForm.classList.add('submitting');
+        
+        // Ensure CSRF token is still present
+        if (!csrfToken) {
+            e.preventDefault();
+            alert('CSRF token missing. Please refresh the page and try again.');
+            threadForm.classList.remove('submitting');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('loading');
+            submitBtn.innerHTML = '<i class="bi bi-send me-2"></i>Post Thread';
+            return false;
+        }
+        
+        // Let the form submit normally
+        // The form will redirect to success_url after successful submission
+    });
+    
+    // Reset form state if page is refreshed or user navigates back
+    window.addEventListener('beforeunload', function() {
+        if (threadForm.classList.contains('submitting')) {
+            threadForm.classList.remove('submitting');
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}#{{ hashtag.tag }} | Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Left Sidebar -->
+        <div class="col-md-3 d-none d-md-block">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">About #{{ hashtag.tag }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">{{ hashtag.thread_count }} threads</p>
+                    <p class="mb-2">{{ hashtag.user_count }} users talking about this</p>
+                    <p class="mb-0">Trending rank: {% if hashtag.rank %}#{{ hashtag.rank }}{% else %}Not ranked{% endif %}</p>
+                    
+                    {% if user.is_authenticated %}
+                    <hr>
+                    <form method="post" action="{% url 'follow_hashtag' hashtag.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if is_following %}btn-outline-primary{% else %}btn-primary{% endif %} w-100">
+                            {% if is_following %}Unfollow{% else %}Follow{% endif %} #{{ hashtag.tag }}
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Related Hashtags</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for related in related_hashtags %}
+                    <a href="{% url 'hashtag' related.tag %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>#{{ related.tag }}</strong>
+                                <div class="small text-muted">{{ related.thread_count }} threads</div>
+                            </div>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="list-group-item">No related hashtags found</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="mb-4">
+                <h3>#{{ hashtag.tag }}</h3>
+                <p class="text-muted">Threads tagged with #{{ hashtag.tag }}</p>
+            </div>
+            
+            <!-- Top Contributors -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Top Contributors</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for user in top_contributors %}
+                        <a href="{% url 'profile' user.username %}" class="text-decoration-none">
+                            <div class="text-center">
+                                <img src="{{ user.profile.avatar.url|default:'https://via.placeholder.com/60' }}" 
+                                     class="rounded-circle mb-1" width="60" height="60" alt="{{ user.username }}">
+                                <div class="small">{{ user.username }}</div>
+                            </div>
+                        </a>
+                        {% empty %}
+                        <p class="mb-0">No contributors yet</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hashtag Threads -->
+            <div class="mb-3">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link {% if sort_by == 'popular' %}active{% endif %}" href="{% url 'hashtag' hashtag.tag %}?sort=popular">Popular</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if sort_by == 'recent' %}active{% endif %}" href="{% url 'hashtag' hashtag.tag %}?sort=recent">Recent</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if sort_by == 'media' %}active{% endif %}" href="{% url 'hashtag' hashtag.tag %}?sort=media">Media</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Threads with this hashtag -->
+            {% for thread in threads %}
+            <div class="card mb-3">
+                <div class="card-header d-flex align-items-center">
+                    <img src="{{ thread.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-2" width="40" height="40" alt="{{ thread.author.username }}">
+                    <div>
+                        <h6 class="mb-0">{{ thread.author.username }}</h6>
+                        <small class="text-muted">{{ thread.created_at|date:"M d, Y" }}</small>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p>{{ thread.content }}</p>
+                    {% if thread.media %}
+                    <div class="mt-2">
+                        {% if thread.is_image %}
+                        <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                        {% else %}
+                        <video src="{{ thread.media.url }}" class="img-fluid rounded" controls></video>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="mt-3">
+                        {% for tag in thread.hashtags.all %}
+                        <a href="{% url 'hashtag' tag.tag %}" class="badge bg-{% if tag.tag == hashtag.tag %}primary{% else %}secondary{% endif %} text-decoration-none me-1">
+                            #{{ tag.tag }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    <!-- Replies for this thread -->
+                    {% for reply in thread.replies.all %}
+                    <div class="card mt-3 ms-4">
+                        <div class="card-header py-1 px-2 d-flex align-items-center">
+                            <img src="{{ reply.author.profile.avatar.url|default:'https://via.placeholder.com/32' }}" class="rounded-circle me-2" width="32" height="32" alt="{{ reply.author.username }}">
+                            <div>
+                                <strong>{{ reply.author.username }}</strong>
+                                <small class="text-muted ms-2">{{ reply.created_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        <div class="card-body py-2 px-3">
+                            <p class="mb-1">{{ reply.content }}</p>
+                        </div>
+                        <div class="card-footer py-1 px-2">
+                            <button class="btn btn-sm btn-outline-danger comment-like-btn" data-comment-id="{{ reply.id }}">
+                                <i class="bi bi-heart"></i> <span class="comment-like-count">{{ reply.like_set.count }}</span>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm {% if user in thread.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %}" 
+                                    data-thread-id="{{ thread.id }}" data-action="like">
+                                <i class="bi bi-heart"></i> <span class="like-count">{{ thread.likes.count }}</span>
+                            </button>
+                            <a href="{% url 'thread_detail' thread.id %}#reply" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-chat"></i> <span>{{ thread.comments.count }}</span>
+                            </a>
+                            <a href="{% url 'repost' thread.id %}" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-arrow-repeat"></i> <span>{{ thread.reposts.count }}</span>
+                            </a>
+                        </div>
+                        <a href="{% url 'thread_detail' thread.id %}" class="btn btn-sm btn-outline-secondary">
+                            View Thread
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <div class="mb-3">
+                        <i class="bi bi-hash-lg text-muted" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5>No threads with #{{ hashtag.tag }} yet</h5>
+                    <p class="text-muted mb-4">Be the first to post with this hashtag!</p>
+                    <a href="{% url 'create_thread' %}" class="btn btn-primary">Create Thread</a>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Pagination -->
+            {% if threads.has_other_pages %}
+            <nav aria-label="Thread pagination">
+                <ul class="pagination justify-content-center">
+                    {% if threads.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ threads.previous_page_number }}&sort={{ sort_by }}">Previous</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for i in threads.paginator.page_range %}
+                    {% if threads.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}&sort={{ sort_by }}">{{ i }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if threads.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ threads.next_page_number }}&sort={{ sort_by }}">Next</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Like thread functionality with AJAX
+    document.querySelectorAll('[data-action="like"]').forEach(button => {
+        button.addEventListener('click', function() {
+            const threadId = this.getAttribute('data-thread-id');
+            fetch(`/thread/${threadId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.liked) {
+                    this.classList.remove('btn-outline-danger');
+                    this.classList.add('btn-danger');
+                } else {
+                    this.classList.remove('btn-danger');
+                    this.classList.add('btn-outline-danger');
+                }
+                this.querySelector('.like-count').textContent = data.like_count;
+            });
+        });
+    });
+    // Like reply functionality with AJAX
+    document.querySelectorAll('.comment-like-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const commentId = this.getAttribute('data-comment-id');
+            fetch(`/reply/${commentId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.liked) {
+                    this.classList.remove('btn-outline-danger');
+                    this.classList.add('btn-danger');
+                } else {
+                    this.classList.remove('btn-danger');
+                    this.classList.add('btn-outline-danger');
+                }
+                this.querySelector('.comment-like-count').textContent = data.likes_count;
+            });
+        });
+    });
+</script>
+{% endblock %}

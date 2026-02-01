@@ -1,0 +1,357 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load thread_extras %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hidden CSRF token for AJAX -->
+<form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+<div class="container-fluid mt-4">
+    <div class="row flex-wrap">
+        <!-- Left Sidebar -->
+        <div class="col-12 col-md-3 d-none d-md-block">
+            <div class="sidebar-card mb-3 p-3">
+                <h5 class="mb-2 fw-bold">Welcome, {{ user.username }}</h5>
+                <p class="mb-3 text-muted">Share what's on your mind with Threads.</p>
+                <a href="{% url 'create_thread' %}" class="btn btn-primary w-100 rounded-pill">
+                    <i class="bi bi-plus-lg me-2"></i>Create Thread
+                </a>
+            </div>
+            <div class="sidebar-card mb-3 p-3">
+                <h5 class="mb-3 fw-bold">Trending Topics</h5>
+                <div class="trending-list">
+                    {% for hashtag in trending_hashtags %}
+                    <a href="{% url 'hashtag-threads' hashtag.tag %}" class="trending-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>#{{ hashtag.tag }}</strong>
+                            <span class="trending-count">{{ hashtag.usage_count }}</span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-hash"></i>
+                        <h6>No trending topics</h6>
+                        <p class="mb-0">Start using hashtags to see trends!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <!-- Main Content -->
+        <div class="col-12 col-md-6">
+            <!-- Thread Creation Card on top of the feed (Mobile & Desktop) -->
+            <div class="threads-card thread-create-card mb-4 p-0 shadow-sm rounded-4 border-0" style="overflow:hidden;">
+                <form method="post" action="{% url 'create_thread' %}" enctype="multipart/form-data" id="thread-create-form" class="d-flex align-items-start p-3 gap-3">
+                    {% csrf_token %}
+                    <img src="{{ user.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle border user-avatar" width="48" height="48" alt="{{ user.username }}" style="object-fit:cover;">
+                    <div class="flex-grow-1">
+                        {{ form.non_field_errors }}
+                        <div class="mb-2">
+                            {{ form.content }}
+                            {% if form.content.errors %}
+                            <div class="text-danger small">{{ form.content.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-2 media-upload-group">
+                            <button type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center media-upload-btn interaction-btn" style="width:36px;height:36px;" aria-label="Add media">
+                                <i class="bi bi-image fs-5"></i>
+                            </button>
+                            {{ form.media }}
+                            <div class="media-preview ms-2"></div>
+                            {% if form.media.errors %}
+                            <div class="text-danger small">{{ form.media.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-2">
+                            {{ form.hashtags }}
+                            <small class="text-muted">Separate hashtags with spaces</small>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column align-items-end justify-content-between h-100" style="min-width:90px;">
+                        <button type="submit" class="btn btn-dark rounded-pill px-4 mb-2">
+                            <i class="bi bi-send me-1"></i>Post
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Feed Tabs -->
+            <ul class="nav nav-tabs mb-3">
+                <li class="nav-item">
+                    <a class="nav-link {% if active_tab == 'for_you' %}active{% endif %}" href="{% url 'index' %}?tab=for_you">
+                        <i class="bi bi-lightning me-1"></i>For You
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active_tab == 'following' %}active{% endif %}" href="{% url 'index' %}?tab=following">
+                        <i class="bi bi-people me-1"></i>Following
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Threads Feed -->
+            <div class="threads-feed">
+                {% for thread in threads %}
+                <div class="threads-card thread-item mb-4 p-0 shadow-sm rounded-4 border-0" style="overflow:hidden;">
+                    <div class="card-header bg-white d-flex align-items-center border-0 position-relative" style="padding:1rem 1.5rem;">
+                        <img src="{{ thread.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-3 border user-avatar" width="48" height="48" alt="{{ thread.author.username }}" style="object-fit:cover;cursor:pointer;" onclick="window.location.href='{% url 'profile' thread.author.username %}'">
+                        <div class="flex-grow-1">
+                            <span class="fw-bold" style="font-size:1.1rem;">{{ thread.author.username }}</span>
+                            <span class="text-muted ms-2" style="font-size:0.95rem;">• {{ thread.created_at|timesince }} ago</span>
+                        </div>
+                        {% if thread.is_repost %}
+                        <span class="badge bg-secondary ms-2">Repost</span>
+                        {% endif %}
+                        {% if thread.author == user %}
+                        <div class="dropdown position-absolute end-0 top-0 m-3">
+                          <button class="btn btn-link text-muted p-0 interaction-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width:32px;height:32px;">
+                            <i class="bi bi-three-dots-vertical fs-5"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li>
+                              <a class="dropdown-item" href="{% url 'edit_thread' thread.id %}">
+                                <i class="bi bi-pencil me-2"></i>Edit
+                              </a>
+                            </li>
+                            <li>
+                              <form method="post" action="{% url 'delete_thread' thread.id %}" onsubmit="return confirm('Are you sure you want to delete this thread?');">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">
+                                  <i class="bi bi-trash me-2"></i>Delete
+                                </button>
+                              </form>
+                            </li>
+                          </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body px-4 pt-2 pb-3">
+                        <div class="mb-2" style="font-size:1.15rem;line-height:1.6;word-break:break-word;">{{ thread.content|linebreaksbr }}</div>
+                        {% if thread.media %}
+                        <div class="mb-2 media-preview">
+                            <img src="{{ thread.media.url }}" class="img-fluid rounded-3" style="max-height:350px;object-fit:cover;">
+                        </div>
+                        {% endif %}
+                        {% if thread.hashtags.all %}
+                        <div class="mb-2">
+                            {% for hashtag in thread.hashtags.all %}
+                            <a href="{% url 'hashtag-threads' hashtag.tag %}" class="hashtag-badge me-1">#{{ hashtag.tag }}</a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="d-flex align-items-center gap-3 mt-2">
+                            <button type="button" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center like-btn interaction-btn" data-action="like" data-thread-id="{{ thread.id }}">
+                                <i class="bi bi-heart{% if thread.is_liked %}-fill text-danger{% endif %} fs-5"></i>
+                            </button>
+                            <span class="like-count text-muted small">{{ thread.like_count|default:0 }}</span>
+                            <a href="{% url 'thread_detail' thread.id %}#comments" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center interaction-btn">
+                                <i class="bi bi-chat fs-5"></i>
+                            </a>
+                            <a href="{% url 'repost' thread.id %}" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center repost-btn interaction-btn">
+                                <i class="bi bi-repeat fs-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="bi bi-chat-dots"></i>
+                    <h3>No threads to show yet</h3>
+                    <p>Start by creating your first thread or following some users!</p>
+                    <a href="{% url 'create_thread' %}" class="btn btn-primary rounded-pill">
+                        <i class="bi bi-plus-lg me-2"></i>Create Your First Thread
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <!-- Right Sidebar -->
+        <div class="col-12 col-md-3 d-none d-md-block">
+            <div class="sidebar-card mb-3 p-3">
+                <h5 class="mb-3 fw-bold">Who to Follow</h5>
+                <div class="suggestions-list">
+                    {% for suggestion in suggested_users %}
+                    <div class="suggestion-item d-flex align-items-center justify-content-between p-2 rounded-3 mb-2">
+                        <div class="d-flex align-items-center">
+                            <a href="{% url 'profile' suggestion.username %}" class="text-decoration-none">
+                                <img src="{{ suggestion.profile.avatar.url|default:'/media/profile_images/default.png' }}" 
+                                     class="rounded-circle me-2 user-avatar" 
+                                     width="48" 
+                                     height="48" 
+                                     alt="{{ suggestion.username }}"
+                                     style="object-fit: cover;">
+                            </a>
+                            <div class="ms-2">
+                                <a href="{% url 'profile' suggestion.username %}" class="text-decoration-none text-dark">
+                                    <h6 class="mb-0 fw-bold">{{ suggestion.username }}</h6>
+                                </a>
+                                <small class="text-muted d-block">{{ suggestion.profile.bio|truncatechars:30 }}</small>
+                                <small class="text-muted">{{ suggestion.profile.followers.count }} followers</small>
+                            </div>
+                        </div>
+                        <form method="post" action="{% url 'follow_user' suggestion.username %}" class="ms-2">
+                            {% csrf_token %}
+                            <button class="btn btn-sm follow-btn rounded-pill px-3 ms-2" 
+                                    data-username="{{ suggestion.username }}"
+                                    data-is-following="false">
+                                Follow
+                            </button>
+                        </form>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-people fs-4 mb-2"></i>
+                        <h6>No suggestions available</h6>
+                        <p class="mb-0">Check back later for new suggestions!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'explore' %}" class="text-decoration-none text-muted">
+                        <small>See more suggestions</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Like thread functionality with AJAX (robust CSRF)
+    document.querySelectorAll('[data-action="like"]').forEach(button => {
+        button.addEventListener('click', function() {
+            const threadId = this.getAttribute('data-thread-id');
+            const csrfToken = document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+            const likeCountSpan = this.parentElement.querySelector('.like-count');
+            
+            fetch(`/thread/${threadId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                const icon = this.querySelector('i');
+                if (data.liked) {
+                    icon.classList.remove('bi-heart');
+                    icon.classList.add('bi-heart-fill', 'text-danger');
+                } else {
+                    icon.classList.remove('bi-heart-fill', 'text-danger');
+                    icon.classList.add('bi-heart');
+                }
+                // Update like count
+                if (likeCountSpan) {
+                    likeCountSpan.textContent = data.like_count;
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    });
+
+    // Follow/Unfollow functionality with AJAX
+    document.querySelectorAll('.follow-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const username = this.getAttribute('data-username');
+            const isFollowing = this.getAttribute('data-is-following') === 'true';
+            const csrfToken = document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+            
+            // Determine the endpoint based on current state
+            const endpoint = isFollowing ? `/user/${username}/unfollow/` : `/user/${username}/follow/`;
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    // Update button appearance
+                    if (data.is_following) {
+                        this.textContent = 'Following';
+                        this.classList.remove('btn-primary');
+                        this.classList.add('btn-secondary');
+                        this.setAttribute('data-is-following', 'true');
+                    } else {
+                        this.textContent = 'Follow';
+                        this.classList.remove('btn-secondary');
+                        this.classList.add('btn-primary');
+                        this.setAttribute('data-is-following', 'false');
+                    }
+                    
+                    // Show success message
+                    if (data.message) {
+                        // Create a temporary success message
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+                        messageDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                        messageDiv.innerHTML = `
+                            ${data.message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        `;
+                        document.body.appendChild(messageDiv);
+                        
+                        // Remove message after 3 seconds
+                        setTimeout(() => {
+                            if (messageDiv.parentNode) {
+                                messageDiv.parentNode.removeChild(messageDiv);
+                            }
+                        }, 3000);
+                    }
+                }
+            })
+            .catch(err => {
+                alert('Error: ' + err.message + '\nIf you are logged out, please log in again.');
+            });
+        });
+    });
+
+    // Media upload preview
+    document.querySelectorAll('.media-upload-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const fileInput = this.parentElement.querySelector('input[type="file"]');
+            fileInput.click();
+        });
+    });
+
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const preview = this.parentElement.querySelector('.media-preview');
+            const file = this.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded" style="max-height:100px;">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.innerHTML = '';
+            }
+        });
+    });
+
+    // Add smooth scrolling and animations
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add fade-in animation to cards
+        const cards = document.querySelectorAll('.threads-card');
+        cards.forEach((card, index) => {
+            card.style.animation = `fadeInUp 0.6s ease ${index * 0.1}s both`;
+        });
+    });
+</script>
+{% endblock %}

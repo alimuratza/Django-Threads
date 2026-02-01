@@ -1,0 +1,14 @@
+/* Checkbox and Switch styling for light mode (consistent with dark mode) */
+input[type="checkbox"],
+.form-check-input[type="checkbox"],
+.form-check-input.thread-input {
+    accent-color: #3578e5 !important;
+}
+.form-switch .form-check-input:checked {
+    background-color: #3578e5 !important;
+    border-color: #3578e5 !important;
+}
+.form-switch .form-check-input {
+    background-color: #fff !important;
+    border: 1.5px solid #3578e5 !important;
+} 

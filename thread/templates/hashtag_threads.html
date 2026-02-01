@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}#{{ hashtag.tag }} - Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Hashtag info -->
+        <div class="col-md-4 mb-4">
+            <div class="threads-card mb-4 p-4">
+                <h3 class="mb-3">#{{ hashtag.tag }}</h3>
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-4">
+                        <span class="fw-bold d-block">{{ threads.count }}</span>
+                        <small class="text-muted">Posts</small>
+                    </div>
+                    <div>
+                        <span class="fw-bold d-block">{{ hashtag.usage_count }}</span>
+                        <small class="text-muted">Total Uses</small>
+                    </div>
+                </div>
+                {% if hashtag.description %}
+                <p class="mb-3">{{ hashtag.description }}</p>
+                {% endif %}
+                <div class="d-grid gap-2">
+                    {% if user.is_authenticated %}
+                        {% if user in hashtag.followers.all %}
+                        <form action="{% url 'unfollow_hashtag' hashtag.tag %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-primary rounded-pill py-2">Unfollow</button>
+                        </form>
+                        {% else %}
+                        <form action="{% url 'follow_hashtag' hashtag.tag %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary rounded-pill py-2">Follow</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% if related_hashtags %}
+            <div class="threads-card p-3">
+                <div class="fw-bold mb-2">Related Hashtags</div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for rh in related_hashtags %}
+                    <a href="{% url 'hashtag_threads' rh.tag %}" class="badge bg-light text-dark border rounded-pill px-3 py-2">#{{ rh.tag }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <!-- Threads feed -->
+        <div class="col-md-8">
+            <div class="threads-card mb-4 p-4">
+                <h5 class="mb-3">Recent Threads</h5>
+                {% if threads %}
+                    {% for thread in threads %}
+                    <div class="threads-card mb-3 p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="{{ thread.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-2" width="40" height="40" alt="{{ thread.author.username }}">
+                            <a href="{% url 'profile' thread.author.username %}" class="fw-bold text-decoration-none">{{ thread.author.username }}</a>
+                            <span class="ms-auto text-muted small">{{ thread.created_at|timesince }} ago</span>
+                        </div>
+                        <div class="mb-2">{{ thread.content|linebreaksbr }}</div>
+                        <div class="d-flex gap-3 align-items-center">
+                            <a href="{% url 'thread_detail' thread.id %}" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                            <span class="text-muted small">{{ thread.reply_count }} replies</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted">No threads found for this hashtag yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

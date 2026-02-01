@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {% if query %}
+            <h4 class="mb-3">Results for "{{ query }}"</h4>
+            
+            <!-- Tab navigation -->
+            <ul class="nav nav-tabs mb-4">
+                <li class="nav-item">
+                    <a class="nav-link active" id="threads-tab" data-bs-toggle="tab" href="#threads">Threads</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="users-tab" data-bs-toggle="tab" href="#users">Users</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="hashtags-tab" data-bs-toggle="tab" href="#hashtags">Hashtags</a>
+                </li>
+            </ul>
+            
+            <!-- Tab content -->
+            <div class="tab-content">
+                <!-- Threads tab -->
+                <div class="tab-pane fade show active" id="threads">
+                    {% if threads %}
+                        {% for thread in threads %}
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ thread.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-2" width="40" height="40" alt="{{ thread.author.username }}">
+                                    <div>
+                                        <h6 class="mb-0">{{ thread.author.username }}</h6>
+                                        <small class="text-muted">{{ thread.created_at|date:"M d, Y" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p>{{ thread.content }}</p>
+                                {% if thread.media %}
+                                <div class="mt-2">
+                                    {% with ext=thread.media.url|lower|slice:"-4:" %}
+                                      {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+                                        <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                      {% elif thread.media.url|lower|slice:"-5:" == '.jpeg' %}
+                                        <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                      {% else %}
+                                        <video src="{{ thread.media.url }}" class="img-fluid rounded" controls></video>
+                                      {% endif %}
+                                    {% endwith %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'thread_detail' thread.id %}" class="btn btn-sm btn-outline-primary">View Thread</a>
+                                    <div>
+                                        <small class="text-muted me-3">
+                                            <i class="bi bi-chat"></i> {{ thread.comments.count }}
+                                        </small>
+                                        <small class="text-muted me-3">
+                                            <i class="bi bi-heart"></i> {{ thread.likes.count }}
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="bi bi-arrow-repeat"></i> {{ thread.reposts.count }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-info">No threads found matching "{{ query }}"</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Users tab -->
+                <div class="tab-pane fade" id="users">
+                    {% if users %}
+                        <div class="list-group">
+                        {% for user in users %}
+                            <a href="{% url 'profile' user.username %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ user.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-3" width="50" height="50" alt="{{ user.username }}">
+                                    <div>
+                                        <h6 class="mb-0">{{ user.get_full_name|default:user.username }}</h6>
+                                        <small class="text-muted">@{{ user.username }}</small>
+                                    </div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">No users found matching "{{ query }}"</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Hashtags tab -->
+                <div class="tab-pane fade" id="hashtags">
+                    {% if hashtags %}
+                        <div class="list-group">
+                        {% for hashtag in hashtags %}
+                            <a href="{% url 'hashtag' hashtag.tag %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">#{{ hashtag.tag }}</h6>
+                                    <span class="badge bg-primary rounded-pill">{{ hashtag.thread_count }} threads</span>
+                                </div>
+                            </a>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">No hashtags found matching "{{ query }}"</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

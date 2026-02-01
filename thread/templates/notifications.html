@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <!-- Header Card -->
+            <div class="notification-header-card mb-4 p-4 rounded-4 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="notification-icon-wrapper">
+                            <i class="bi bi-bell-fill fs-2 text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-1 fw-bold">Notifications</h3>
+                            <p class="mb-0 text-muted">Stay updated with your latest activity</p>
+                        </div>
+                    </div>
+                    {% if notifications %}
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-primary rounded-pill fs-6">{{ notifications.count }} total</span>
+                        <a href="{% url 'mark_all_read' %}" class="btn btn-outline-primary rounded-pill">
+                            <i class="bi bi-check-all me-2"></i>Mark All Read
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Notification Tabs -->
+            <div class="notification-tabs-card mb-4 rounded-4 shadow-sm overflow-hidden">
+                <ul class="nav nav-pills nav-fill p-3 bg-light" id="notificationTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill" id="all-tab" data-bs-toggle="pill" data-bs-target="#all" type="button" role="tab">
+                            <i class="bi bi-grid me-2"></i>All
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill" id="likes-tab" data-bs-toggle="pill" data-bs-target="#likes" type="button" role="tab">
+                            <i class="bi bi-heart me-2"></i>Likes
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill" id="comments-tab" data-bs-toggle="pill" data-bs-target="#comments" type="button" role="tab">
+                            <i class="bi bi-chat me-2"></i>Comments
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill" id="reposts-tab" data-bs-toggle="pill" data-bs-target="#reposts" type="button" role="tab">
+                            <i class="bi bi-repeat me-2"></i>Reposts
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="notificationTabsContent">
+                    <!-- All Notifications Tab -->
+                    <div class="tab-pane fade show active" id="all" role="tabpanel">
+                        <div class="notification-list">
+                            {% for notification in notifications %}
+                            <div class="notification-item p-4 border-bottom position-relative {% if not notification.is_read %}unread-notification{% endif %}" data-notification-id="{{ notification.id }}">
+                                {% if not notification.is_read %}
+                                <div class="unread-indicator"></div>
+                                {% endif %}
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="notification-avatar-wrapper">
+                                        <img src="{{ notification.sender.profile.avatar.url|default:'https://via.placeholder.com/48' }}" 
+                                             class="rounded-circle notification-avatar" 
+                                             width="48" height="48" 
+                                             alt="{{ notification.sender.username }}">
+                                        <div class="notification-type-icon">
+                                            {% if notification.type == 'like' %}
+                                                <i class="bi bi-heart-fill text-danger"></i>
+                                            {% elif notification.type == 'reply' %}
+                                                <i class="bi bi-chat-fill text-primary"></i>
+                                            {% elif notification.type == 'repost' %}
+                                                <i class="bi bi-repeat text-success"></i>
+                                            {% elif notification.type == 'follow' %}
+                                                <i class="bi bi-person-plus-fill text-info"></i>
+                                            {% else %}
+                                                <i class="bi bi-bell-fill text-warning"></i>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="notification-content">
+                                            <div class="mb-2">
+                                                <a href="{% url 'profile' notification.sender.username %}" class="fw-bold text-decoration-none notification-username">
+                                                    {{ notification.sender.username }}
+                                                </a>
+                                                <span class="notification-text">{{ notification.get_notification_text }}</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                                                </small>
+                                                {% if not notification.is_read %}
+                                                <form method="post" action="{% url 'mark_notification_read' notification.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill mark-read-btn">
+                                                        <i class="bi bi-check me-1"></i>Mark Read
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-actions">
+                                        {% if notification.type == 'like' or notification.type == 'repost' or notification.type == 'reply' %}
+                                            {% if notification.reply %}
+                                                <a href="{% url 'thread_detail' notification.reply.thread.id %}#reply-{{ notification.reply.id }}" class="btn btn-primary rounded-pill">
+                                                    <i class="bi bi-eye me-1"></i>View
+                                                </a>
+                                            {% elif notification.thread %}
+                                                <a href="{% url 'thread_detail' notification.thread.id %}" class="btn btn-primary rounded-pill">
+                                                    <i class="bi bi-eye me-1"></i>View
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="empty-notifications text-center py-5">
+                                <div class="empty-icon mb-3">
+                                    <i class="bi bi-bell-slash fs-1 text-muted"></i>
+                                </div>
+                                <h5 class="text-muted mb-2">No notifications yet</h5>
+                                <p class="text-muted mb-0">When you get notifications, they'll appear here</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Likes Tab -->
+                    <div class="tab-pane fade" id="likes" role="tabpanel">
+                        <div class="notification-list">
+                            {% for notification in notifications %}
+                                {% if notification.type == 'like' %}
+                                <div class="notification-item p-4 border-bottom position-relative {% if not notification.is_read %}unread-notification{% endif %}">
+                                    {% if not notification.is_read %}
+                                    <div class="unread-indicator"></div>
+                                    {% endif %}
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="notification-avatar-wrapper">
+                                            <img src="{{ notification.sender.profile.avatar.url|default:'https://via.placeholder.com/48' }}" 
+                                                 class="rounded-circle notification-avatar" 
+                                                 width="48" height="48" 
+                                                 alt="{{ notification.sender.username }}">
+                                            <div class="notification-type-icon">
+                                                <i class="bi bi-heart-fill text-danger"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="notification-content">
+                                                <div class="mb-2">
+                                                    <a href="{% url 'profile' notification.sender.username %}" class="fw-bold text-decoration-none notification-username">
+                                                        {{ notification.sender.username }}
+                                                    </a>
+                                                    <span class="notification-text">liked your thread</span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="notification-actions">
+                                            <a href="{% url 'thread_detail' notification.thread.id %}" class="btn btn-primary rounded-pill">
+                                                <i class="bi bi-eye me-1"></i>View
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% empty %}
+                            <div class="empty-notifications text-center py-5">
+                                <div class="empty-icon mb-3">
+                                    <i class="bi bi-heart fs-1 text-muted"></i>
+                                </div>
+                                <h5 class="text-muted mb-2">No likes yet</h5>
+                                <p class="text-muted mb-0">When someone likes your posts, you'll see it here</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Comments Tab -->
+                    <div class="tab-pane fade" id="comments" role="tabpanel">
+                        <div class="notification-list">
+                            {% for notification in notifications %}
+                                {% if notification.type == 'reply' %}
+                                <div class="notification-item p-4 border-bottom position-relative {% if not notification.is_read %}unread-notification{% endif %}">
+                                    {% if not notification.is_read %}
+                                    <div class="unread-indicator"></div>
+                                    {% endif %}
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="notification-avatar-wrapper">
+                                            <img src="{{ notification.sender.profile.avatar.url|default:'https://via.placeholder.com/48' }}" 
+                                                 class="rounded-circle notification-avatar" 
+                                                 width="48" height="48" 
+                                                 alt="{{ notification.sender.username }}">
+                                            <div class="notification-type-icon">
+                                                <i class="bi bi-chat-fill text-primary"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="notification-content">
+                                                <div class="mb-2">
+                                                    <a href="{% url 'profile' notification.sender.username %}" class="fw-bold text-decoration-none notification-username">
+                                                        {{ notification.sender.username }}
+                                                    </a>
+                                                    <span class="notification-text">commented on your thread</span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="notification-actions">
+                                            {% if notification.reply %}
+                                                <a href="{% url 'thread_detail' notification.reply.thread.id %}#reply-{{ notification.reply.id }}" class="btn btn-primary rounded-pill">
+                                                    <i class="bi bi-eye me-1"></i>View
+                                                </a>
+                                            {% elif notification.thread %}
+                                                <a href="{% url 'thread_detail' notification.thread.id %}" class="btn btn-primary rounded-pill">
+                                                    <i class="bi bi-eye me-1"></i>View
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% empty %}
+                            <div class="empty-notifications text-center py-5">
+                                <div class="empty-icon mb-3">
+                                    <i class="bi bi-chat fs-1 text-muted"></i>
+                                </div>
+                                <h5 class="text-muted mb-2">No comments yet</h5>
+                                <p class="text-muted mb-0">When someone comments on your posts, you'll see it here</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Reposts Tab -->
+                    <div class="tab-pane fade" id="reposts" role="tabpanel">
+                        <div class="notification-list">
+                            {% for notification in notifications %}
+                                {% if notification.type == 'repost' %}
+                                <div class="notification-item p-4 border-bottom position-relative {% if not notification.is_read %}unread-notification{% endif %}">
+                                    {% if not notification.is_read %}
+                                    <div class="unread-indicator"></div>
+                                    {% endif %}
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="notification-avatar-wrapper">
+                                            <img src="{{ notification.sender.profile.avatar.url|default:'https://via.placeholder.com/48' }}" 
+                                                 class="rounded-circle notification-avatar" 
+                                                 width="48" height="48" 
+                                                 alt="{{ notification.sender.username }}">
+                                            <div class="notification-type-icon">
+                                                <i class="bi bi-repeat text-success"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="notification-content">
+                                                <div class="mb-2">
+                                                    <a href="{% url 'profile' notification.sender.username %}" class="fw-bold text-decoration-none notification-username">
+                                                        {{ notification.sender.username }}
+                                                    </a>
+                                                    <span class="notification-text">reposted your thread</span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="notification-actions">
+                                            <a href="{% url 'thread_detail' notification.thread.id %}" class="btn btn-primary rounded-pill">
+                                                <i class="bi bi-eye me-1"></i>View
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% empty %}
+                            <div class="empty-notifications text-center py-5">
+                                <div class="empty-icon mb-3">
+                                    <i class="bi bi-repeat fs-1 text-muted"></i>
+                                </div>
+                                <h5 class="text-muted mb-2">No reposts yet</h5>
+                                <p class="text-muted mb-0">When someone reposts your content, you'll see it here</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Activate correct tab on page load
+    const hash = window.location.hash;
+    if (hash) {
+        const tabTrigger = document.querySelector(`button[data-bs-target='${hash}']`);
+        if (tabTrigger) {
+            new bootstrap.Tab(tabTrigger).show();
+        }
+    }
+
+    // Add animation to notification items
+    const notificationItems = document.querySelectorAll('.notification-item');
+    notificationItems.forEach((item, index) => {
+        item.style.animation = `fadeInUp 0.6s ease ${index * 0.1}s both`;
+    });
+
+    // Handle mark as read button clicks
+    document.querySelectorAll('.mark-read-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            const notificationItem = this.closest('.notification-item');
+            if (notificationItem) {
+                notificationItem.classList.remove('unread-notification');
+                const indicator = notificationItem.querySelector('.unread-indicator');
+                if (indicator) {
+                    indicator.style.opacity = '0';
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

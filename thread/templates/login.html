@@ -1,0 +1,142 @@
+{% extends 'auth_base.html' %}
+{% load static %}
+
+{% block title %}Login | Threads{% endblock %}
+
+{% block content %}
+<!-- Loading Animation Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-container">
+        <div class="loading-icon">
+            <i class="bi bi-threads"></i>
+        </div>
+        <div class="loading-text">Welcome to Threads</div>
+        <div class="loading-subtext">Signing you in...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+</div>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">
+                <div class="threads-icon">
+                    <i class="bi bi-threads"></i>
+                </div>
+                <h1 class="auth-brand-text">Threads</h1>
+            </div>
+            <p class="auth-subtitle">Sign in to your account</p>
+        </div>
+        
+        <div class="auth-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" action="{% url 'login' %}" id="loginForm">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="id_username" class="form-label">Username</label>
+                    <input type="text" 
+                           name="username" 
+                           id="id_username" 
+                           class="form-control" 
+                           placeholder="Enter your username"
+                           required 
+                           autofocus 
+                           value="{{ username_prefill }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_password" class="form-label">Password</label>
+                    <input type="password" 
+                           name="password" 
+                           id="id_password" 
+                           class="form-control" 
+                           placeholder="Enter your password"
+                           required>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" 
+                           name="remember_me" 
+                           id="id_remember_me" 
+                           class="form-check-input">
+                    <label for="id_remember_me" class="form-check-label">Remember me</label>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <span class="btn-text">Sign In</span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <a href="{% url 'password_reset' %}">Forgot password?</a>
+            </div>
+            
+            {% if previous_accounts %}
+            <div class="previous-accounts">
+                <h6>Quick Login</h6>
+                <div class="account-list">
+                    {% for account in previous_accounts %}
+                    <a href="{% url 'login' %}?username={{ account.username }}" class="account-item">
+                        <i class="bi bi-person-circle account-user-icon"></i>
+                        <span class="account-username">{{ account.username }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="divider">
+                <span>or</span>
+            </div>
+            
+            <div class="auth-footer">
+                <p>Don't have an account?</p>
+                <a href="{% url 'register' %}" class="btn-outline">Create Account</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const btn = document.getElementById('loginBtn');
+    const btnText = btn.querySelector('.btn-text');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    
+    // Add loading state to button
+    btn.classList.add('btn-loading');
+    btnText.textContent = 'Signing in...';
+    btn.disabled = true;
+    
+    // Show loading overlay after a short delay
+    setTimeout(() => {
+        loadingOverlay.classList.add('show');
+    }, 500);
+    
+    // Let the form submit normally - the view will handle the redirect
+});
+
+// Add input focus effects
+document.querySelectorAll('.form-control').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+    });
+    
+    input.addEventListener('blur', function() {
+        this.parentElement.classList.remove('focused');
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1 @@
+web: gunicorn thread.thread.wsgi:application 

@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }} | Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/threads-app.css' %}">
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+<link rel="stylesheet" href="{% static 'css/settings.css' %}">
+<style>
+.profile-tabs-bar {
+  background: #f5f5f7;
+  border-radius: 2rem;
+  padding: 0.5rem 0.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.profile-tab-link {
+  border: none;
+  background: none;
+  color: #222;
+  font-weight: 500;
+  font-size: 1.1rem;
+  border-radius: 2rem;
+  padding: 0.5rem 1.5rem;
+  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+  position: relative;
+}
+.profile-tab-link.active, .profile-tab-link:focus {
+  background: #222;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 8px #0001;
+}
+body.dark-mode .profile-tabs-bar {
+  background: #232323;
+}
+body.dark-mode .profile-tab-link {
+  color: #f1f1f1;
+}
+body.dark-mode .profile-tab-link.active, body.dark-mode .profile-tab-link:focus {
+  background: #fff;
+  color: #232323;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <!-- Header Card -->
+            <div class="notification-header-card mb-4 p-4 rounded-4 shadow-sm d-flex align-items-center gap-3">
+                <div class="notification-icon-wrapper">
+                    <i class="bi bi-person-circle fs-2 text-primary"></i>
+                </div>
+                <div>
+                    <h2 class="mb-1 fw-bold">{{ profile_user.username }}'s Profile</h2>
+                    <p class="mb-0 text-muted">View and manage your public profile, threads, and more</p>
+                </div>
+            </div>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="threads-card mb-4">
+                    <div class="card-body text-center">
+                        {% if user == profile_user %}
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        <button class="btn btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#editProfileModal">Edit Profile</button>
+                        <button class="btn btn-outline-warning rounded-pill" data-bs-toggle="modal" data-bs-target="#changeUsernameModal">Change Username</button>
+                        <button class="btn btn-outline-secondary rounded-pill" onclick="navigator.clipboard.writeText(window.location.href);this.innerText='Profile Link Copied!';setTimeout(()=>this.innerText='Share Profile',1500)">Share Profile</button>
+                    </div>
+                    {% endif %}
+                    <img src="{{ profile_user.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="rounded-circle mb-3 shadow" style="border:4px solid #fff; object-fit:cover; width:120px; height:120px; transition:box-shadow 0.3s;" onmouseover="this.style.boxShadow='0 0 0 4px #0d6efd'" onmouseout="this.style.boxShadow='none'" alt="{{ profile_user.username }}">
+                    <h3 class="mb-1">{{ profile_user.username }}</h3>
+                    {% if profile_user.profile.bio %}<p class="text-muted mb-2">{{ profile_user.profile.bio }}</p>{% endif %}
+                    <div class="d-flex justify-content-center gap-4 mb-3"></div>
+                    {% if user != profile_user and user.is_authenticated %}
+                        {% if user in profile_user.profile.followers.all %}
+                            <form action="{% url 'unfollow_user' profile_user.username %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-dark rounded-pill px-4">Unfollow</button></form>
+                        {% else %}
+                            <form action="{% url 'follow_user' profile_user.username %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-dark rounded-pill px-4">Follow</button></form>
+                        {% endif %}
+                    {% endif %}
+
+                    <!-- Edit Profile Modal -->
+                    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <form method="post" action="" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="modal-header border-0">
+                              <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                              <div class="mb-3 text-center">
+                                <img src="{{ profile_user.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="rounded-circle shadow mb-2" style="border:4px solid #fff; object-fit:cover; width:100px; height:100px;">
+                              </div>
+                              <div class="mb-3">
+                                <label for="id_avatar" class="form-label">Change Profile Picture</label>
+                                <input type="file" name="avatar" id="id_avatar" accept="image/*" class="form-control thread-input">
+                              </div>
+                              <div class="mb-3">
+                                <label for="id_bio" class="form-label">Bio</label>
+                                <textarea name="bio" id="id_bio" class="form-control thread-input" rows="2" maxlength="500" placeholder="Write something about yourself...">{{ profile_user.profile.bio }}</textarea>
+                              </div>
+                            </div>
+                            <div class="modal-footer border-0 d-flex justify-content-between">
+                              <span class="text-muted small">{{ profile_user.profile.avatar.name|default:'No file chosen' }}</span>
+                              <button type="submit" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Change Username Modal -->
+                    <div class="modal fade" id="changeUsernameModal" tabindex="-1" aria-labelledby="changeUsernameModalLabel" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <form method="post" action="">
+                            {% csrf_token %}
+                            <div class="modal-header border-0">
+                              <h5 class="modal-title" id="changeUsernameModalLabel">Change Username</h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                              {% if username_form.errors %}
+                                <div class="alert alert-danger">
+                                  {{ username_form.errors.username|striptags }}
+                                </div>
+                              {% endif %}
+                              <div class="mb-3">
+                                <label for="id_username" class="form-label">New Username</label>
+                                {{ username_form.username }}
+                              </div>
+                            </div>
+                            <div class="modal-footer border-0 d-flex justify-content-end">
+                              <button type="submit" class="btn btn-warning rounded-pill px-4">Change Username</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="threads-card mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="mb-0">{{ profile_user.username }}'s Threads</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="profile-tabs-bar">
+                            <a href="#" class="profile-tab-link active" data-tab="threads">Threads</a>
+                            <a href="#" class="profile-tab-link" data-tab="replies">Replies</a>
+                            <a href="#" class="profile-tab-link" data-tab="media">Media</a>
+                            <a href="#" class="profile-tab-link" data-tab="reposts">Reposts</a>
+                        </div>
+                        <div id="profile-tab-content">
+                            <div class="profile-tab-pane active" data-tab="threads">
+                                {% for thread in threads %}
+                                    <div class="threads-card mb-3 p-0 shadow-sm rounded-4 border-0">
+                                        <div class="card-header bg-white d-flex align-items-center border-0">
+                                            <img src="{{ thread.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-2" width="40" height="40" alt="{{ thread.author.username }}" style="cursor:pointer;" onclick="window.location.href='{% url 'profile' thread.author.username %}'">
+                                            <div>
+                                                <h6 class="mb-0"><a href="{% url 'profile' thread.author.username %}" class="text-decoration-none">{{ thread.author.username }}</a></h6>
+                                                <small class="text-muted">{{ thread.created_at|date:"M d, Y" }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="mb-2" style="font-size:1.1rem;">{{ thread.content }}</p>
+                                            {% if thread.media %}
+                                            <div class="mt-2">
+                                                {% with ext=thread.media.url|lower|slice:"-4:" %}
+                                                  {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+                                                    <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                                  {% elif thread.media.url|lower|slice:"-5:" == '.jpeg' %}
+                                                    <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                                  {% else %}
+                                                    <video src="{{ thread.media.url }}" class="img-fluid rounded" controls></video>
+                                                  {% endif %}
+                                                {% endwith %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="card-footer bg-white border-0">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="btn-group">
+                                                  <button type="button" class="btn btn-sm {% if user in thread.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill px-3" data-thread-id="{{ thread.id }}" data-action="like">
+                                                    <i class="bi bi-heart"></i> <span class="like-count">{{ thread.likes.count }}</span>
+                                                  </button>
+                                                  <a href="{% url 'thread_detail' thread.id %}#reply" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                      <i class="bi bi-chat"></i> <span>{{ thread.comments.count }}</span>
+                                                  </a>
+                                                  <a href="{% url 'repost' thread.id %}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                                      <i class="bi bi-arrow-repeat"></i> <span>{{ thread.reposts.count }}</span>
+                                                  </a>
+                                                  <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 share-btn" data-thread-url="{{ request.build_absolute_uri|cut:request.get_full_path }}thread/{{ thread.id }}/">
+                                                      <i class="bi bi-share"></i> Share
+                                                  </button>
+                                                </div>
+                                                <small class="text-muted">{{ thread.views }} views</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                <div class="threads-card"><div class="card-body text-center">No threads yet.</div></div>
+                                {% endfor %}
+                            </div>
+                            <div class="profile-tab-pane" data-tab="replies" style="display:none;">
+                                {% for reply in replies %}
+                                    <div class="threads-card mb-3">
+                                        <div class="card-header bg-white d-flex align-items-center border-0">
+                                            <img src="{{ reply.author.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-2" width="40" height="40" alt="{{ reply.author.username }}">
+                                            <div>
+                                                <h6 class="mb-0">{{ reply.author.username }}</h6>
+                                                <small class="text-muted">{{ reply.created_at|date:"M d, Y" }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="mb-2">{{ reply.content }}</p>
+                                            <a href="{% url 'thread_detail' reply.thread.id %}" class="btn btn-sm btn-outline-primary">View Thread</a>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                <div class="threads-card"><div class="card-body text-center">No replies yet.</div></div>
+                                {% endfor %}
+                            </div>
+                            <div class="profile-tab-pane" data-tab="media" style="display:none;">
+                                {% for thread in media_threads %}
+                                    <div class="threads-card mb-3">
+                                        <div class="card-body">
+                                            {% if thread.media %}
+                                            <div class="mt-2">
+                                                {% with ext=thread.media.url|lower|slice:"-4:" %}
+                                                  {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+                                                    <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                                  {% elif thread.media.url|lower|slice:"-5:" == '.jpeg' %}
+                                                    <img src="{{ thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                                  {% else %}
+                                                    <video src="{{ thread.media.url }}" class="img-fluid rounded" controls></video>
+                                                  {% endif %}
+                                                {% endwith %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                <div class="threads-card"><div class="card-body text-center">No media uploaded yet.</div></div>
+                                {% endfor %}
+                            </div>
+                            <div class="profile-tab-pane" data-tab="reposts" style="display:none;">
+                                {% for repost in reposts %}
+                                    <div class="threads-card mb-3">
+                                        <div class="card-body">
+                                            <p class="mb-2">{{ repost.thread.content|truncatechars:100 }}</p>
+                                            {% if repost.thread.media %}
+                                            <div class="mt-2">
+                                                {% with ext=repost.thread.media.url|lower|slice:"-4:" %}
+                                                  {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+                                                    <img src="{{ repost.thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                                  {% elif repost.thread.media.url|lower|slice:"-5:" == '.jpeg' %}
+                                                    <img src="{{ repost.thread.media.url }}" class="img-fluid rounded" alt="Thread media">
+                                                  {% else %}
+                                                    <video src="{{ repost.thread.media.url }}" class="img-fluid rounded" controls></video>
+                                                  {% endif %}
+                                                {% endwith %}
+                                            </div>
+                                            {% endif %}
+                                            <small class="text-muted">Reposted on {{ repost.created_at|date:"M d, Y" }}</small>
+                                            <a href="{% url 'thread_detail' repost.thread.id %}" class="btn btn-sm btn-outline-primary ms-2">View Thread</a>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                <div class="threads-card"><div class="card-body text-center">No reposts yet.</div></div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <script>
+                        document.querySelectorAll('.profile-tab-link').forEach(link => {
+                            link.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                document.querySelectorAll('.profile-tab-link').forEach(l => l.classList.remove('active'));
+                                this.classList.add('active');
+                                const tab = this.getAttribute('data-tab');
+                                document.querySelectorAll('.profile-tab-pane').forEach(pane => {
+                                    if (pane.getAttribute('data-tab') === tab) {
+                                        pane.style.display = '';
+                                        pane.classList.add('active');
+                                    } else {
+                                        pane.style.display = 'none';
+                                        pane.classList.remove('active');
+                                    }
+                                });
+                            });
+                        });
+                        </script>
+                    </div>
+                </div>
+                {% if user.is_authenticated and user == profile_user %}
+                <div class="threads-card p-4 text-center mt-4">
+                  <form method="post" action="{% url 'logout_and_save_account' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger w-100 rounded-pill">Log Out</button>
+                  </form>
+                </div>
+                {% endif %}
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Like thread functionality with AJAX (robust CSRF)
+document.querySelectorAll('[data-action="like"]').forEach(button => {
+    button.addEventListener('click', function() {
+        const threadId = this.getAttribute('data-thread-id');
+        const csrfToken = document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+        fetch(`/thread/${threadId}/like/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            if (data.liked) {
+                this.classList.add('active-like');
+                this.querySelector('i').classList.add('bi-heart-fill', 'text-danger');
+                this.querySelector('i').classList.remove('bi-heart');
+            } else {
+                this.classList.remove('active-like');
+                this.querySelector('i').classList.remove('bi-heart-fill', 'text-danger');
+                this.querySelector('i').classList.add('bi-heart');
+            }
+            this.querySelector('.like-count').textContent = data.like_count || data.likes_count;
+        })
+        .catch(err => {
+            alert('Error: ' + err.message + '\nIf you are logged out, please log in again.');
+        });
+    });
+});
+</script>
+{% endblock %}

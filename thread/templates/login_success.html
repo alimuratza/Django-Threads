@@ -1,0 +1,39 @@
+{% extends 'auth_base.html' %}
+{% load static %}
+
+{% block title %}Welcome to Threads{% endblock %}
+
+{% block content %}
+<!-- Loading Animation Overlay -->
+<div class="loading-overlay show">
+    <div class="loading-container">
+        <div class="loading-icon">
+            <i class="bi bi-threads"></i>
+        </div>
+        <div class="loading-text">Welcome to Threads</div>
+        <div class="loading-subtext">Signing you in...</div>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Get the redirect URL from the data attribute
+var redirectUrl = '{{ redirect_url }}';
+var username = '{{ request.GET.username }}';
+
+// Redirect to home page after animation with a full reload to refresh CSRF token
+setTimeout(() => {
+    if (redirectUrl === 'profile' && username) {
+        window.location = '/profile/' + username + '/';
+    } else if (!redirectUrl || redirectUrl === 'index') {
+        window.location = '/';
+    } else {
+        window.location = '/' + redirectUrl + '/';
+    }
+}, 2500); // Show animation for 2.5 seconds
+</script>
+{% endblock %} 

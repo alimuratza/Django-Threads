@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Community Guidelines | Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="threads-card mb-4 p-0">
+                <div class="bg-primary text-white rounded-top-4 px-4 py-3">
+                    <h1 class="h3 mb-0">Community Guidelines</h1>
+                </div>
+                <div class="card-body p-4">
+                    <p class="lead mb-4">
+                        At Threads, we're building a vibrant community where everyone can express themselves and engage in meaningful conversations. These guidelines help ensure our platform remains a positive space for all.
+                    </p>
+                    
+                    <div class="alert alert-primary rounded-pill" role="alert">
+                        <strong>Our Core Values:</strong> Respect, Authenticity, Safety, and Creativity
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5 class="border-bottom pb-2">1. Be Respectful and Kind</h5>
+                        <p>Treat others as you would like to be treated. Disagreements are natural, but please engage in a constructive manner:</p>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-success">
+                                        <i class="bi bi-check-circle-fill me-2"></i>Do
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Be polite and considerate in discussions</li>
+                                        <li>Respect diverse opinions and perspectives</li>
+                                        <li>Respond thoughtfully, even to criticism</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-danger">
+                                        <i class="bi bi-x-circle-fill me-2"></i>Don't
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Use language that is offensive or demeaning</li>
+                                        <li>Engage in personal attacks or harassment</li>
+                                        <li>Intentionally provoke or "troll" others</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5 class="border-bottom pb-2">2. Share Authentic Content</h5>
+                        <p>Authenticity builds trust within our community:</p>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-success">
+                                        <i class="bi bi-check-circle-fill me-2"></i>Do
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Share your genuine thoughts and experiences</li>
+                                        <li>Give proper credit when sharing others' content</li>
+                                        <li>Verify information before sharing</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-danger">
+                                        <i class="bi bi-x-circle-fill me-2"></i>Don't
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Impersonate others or create misleading accounts</li>
+                                        <li>Share false or misleading information</li>
+                                        <li>Engage in deceptive practices or scams</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5 class="border-bottom pb-2">3. Protect Privacy and Security</h5>
+                        <p>Help maintain a safe environment for everyone:</p>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-success">
+                                        <i class="bi bi-check-circle-fill me-2"></i>Do
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Respect others' privacy and consent</li>
+                                        <li>Report security vulnerabilities to us</li>
+                                        <li>Use strong, unique passwords</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-danger">
+                                        <i class="bi bi-x-circle-fill me-2"></i>Don't
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Share others' private information without consent</li>
+                                        <li>Attempt to hack or compromise accounts</li>
+                                        <li>Create or distribute malware</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5 class="border-bottom pb-2">4. Foster a Safe Environment</h5>
+                        <p>Creating a safe space is everyone's responsibility:</p>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-success">
+                                        <i class="bi bi-check-circle-fill me-2"></i>Do
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Report content that violates our guidelines</li>
+                                        <li>Support community members in need</li>
+                                        <li>Consider how your content might affect others</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-danger">
+                                        <i class="bi bi-x-circle-fill me-2"></i>Don't
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Share violent, graphic, or disturbing content</li>
+                                        <li>Promote hate speech or discrimination</li>
+                                        <li>Harass, bully, or threaten others</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5 class="border-bottom pb-2">5. Respect Intellectual Property</h5>
+                        <p>Creative work deserves proper attribution and respect:</p>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-success">
+                                        <i class="bi bi-check-circle-fill me-2"></i>Do
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Share content you have rights to use</li>
+                                        <li>Credit creators when sharing their work</li>
+                                        <li>Respect copyright and trademark laws</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="threads-card h-100 bg-light p-3">
+                                    <h6 class="text-danger">
+                                        <i class="bi bi-x-circle-fill me-2"></i>Don't
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Post content that infringes on others' rights</li>
+                                        <li>Remove watermarks or attribution</li>
+                                        <li>Claim others' work as your own</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <h5 class="border-bottom pb-2">6. Follow Platform Policies</h5>
+                        <p>Some specific activities are prohibited on Threads:</p>
+                        <ul>
+                            <li>Spam, excessive self-promotion, or unsolicited advertising</li>
+                            <li>Creating multiple accounts to evade restrictions</li>
+                            <li>Using automated systems to interact with the platform without permission</li>
+                            <li>Selling or purchasing accounts or engagement</li>
+                            <li>Content that promotes illegal activities</li>
+                            <li>Adult content, pornography, or sexual services</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h5 class="mb-3"><i class="bi bi-exclamation-triangle-fill me-2"></i>Enforcement</h5>
+                        <p class="mb-0">Violations of these guidelines may result in content removal, account restrictions, or account suspension, depending on the severity and frequency of violations. We strive to be fair and consistent in our enforcement and provide appropriate appeals processes.</p>
+                    </div>
+                    
+                    <p class="mt-4">We regularly review and update these guidelines to reflect emerging challenges and community needs. Thank you for helping make Threads a welcoming space for everyone.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Reporting Content</h5>
+                </div>
+                <div class="card-body">
+                    <p>If you see content that violates our Community Guidelines, please report it so our team can review it.</p>
+                    <div class="d-grid">
+                        <a href="{% url 'contact' %}" class="btn btn-primary">Report a Violation</a>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h6>How to report content:</h6>
+                    <ol>
+                        <li>Click the three dots (...) next to any post or comment</li>
+                        <li>Select "Report"</li>
+                        <li>Choose the reason for reporting</li>
+                        <li>Add any additional context</li>
+                        <li>Submit your report</li>
+                    </ol>
+                    <p class="small text-muted">All reports are confidential and reviewed by our team.</p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Related Policies</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'terms' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-file-text me-3 text-primary"></i>
+                        Terms of Service
+                    </a>
+                    <a href="{% url 'privacy' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-shield-lock me-3 text-primary"></i>
+                        Privacy Policy
+                    </a>
+                    <a href="{% url 'cookie_policy' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-cookie me-3 text-primary"></i>
+                        Cookie Policy
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Need More Help?</h5>
+                </div>
+                <div class="card-body">
+                    <p>If you have questions about our Community Guidelines or need assistance, our support team is here to help.</p>
+                    <div class="d-grid">
+                        <a href="{% url 'contact' %}" class="btn btn-primary">Contact Support</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

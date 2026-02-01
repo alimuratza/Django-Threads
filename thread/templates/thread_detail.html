@@ -1,0 +1,461 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ thread.title|truncatechars:50 }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 d-flex justify-content-center" style="background: #f7f8fa; min-height: 100vh;">
+  <div class="w-100" style="max-width: 650px;">
+    <!-- Thread Card -->
+    <div class="modern-thread-card mb-4">
+      <div class="modern-thread-header d-flex align-items-center">
+        <img src="{{ thread.author.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="modern-thread-avatar me-3" width="56" height="56" alt="{{ thread.author.username }}">
+        <div>
+          <div class="fw-bold modern-thread-username">@{{ thread.author.username }}</div>
+          <div class="text-muted small">{{ thread.created_at|date:"M d, Y" }}</div>
+        </div>
+        <div class="ms-auto dropdown">
+          <button class="modern-icon-btn" type="button" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% if thread.author == user %}
+            <li><a class="dropdown-item" href="{% url 'edit_thread' thread.id %}">Edit</a></li>
+            <li><a class="dropdown-item text-danger" href="{% url 'delete_thread' thread.id %}">Delete</a></li>
+            {% else %}
+            <li><a class="dropdown-item" href="{% url 'report_thread' thread.id %}">Report</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="modern-thread-body">
+        <div class="modern-thread-content">{{ thread.content|linebreaksbr }}</div>
+        {% if thread.media %}
+        <div class="modern-thread-media">
+          {% with ext=thread.media.url|lower|slice:"-4:" %}
+            {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+              <img src="{{ thread.media.url }}" class="img-fluid modern-thread-media-img">
+            {% elif thread.media.url|lower|slice:"-5:" == '.jpeg' %}
+              <img src="{{ thread.media.url }}" class="img-fluid modern-thread-media-img">
+            {% else %}
+              <video src="{{ thread.media.url }}" class="img-fluid modern-thread-media-img" controls></video>
+            {% endif %}
+          {% endwith %}
+        </div>
+        {% endif %}
+        {% if media_files %}
+        <div class="modern-thread-media mt-2">
+          {% for media in media_files %}
+            {% with ext=media.file.url|lower|slice:"-4:" %}
+              {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+                <img src="{{ media.file.url }}" class="img-fluid modern-thread-media-img me-2 mb-2" style="max-width: 200px; max-height: 200px;">
+              {% elif media.file.url|lower|slice:"-5:" == '.jpeg' %}
+                <img src="{{ media.file.url }}" class="img-fluid modern-thread-media-img me-2 mb-2" style="max-width: 200px; max-height: 200px;">
+              {% else %}
+                <video src="{{ media.file.url }}" class="img-fluid modern-thread-media-img me-2 mb-2" style="max-width: 200px; max-height: 200px;" controls></video>
+              {% endif %}
+            {% endwith %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if thread.hashtags.exists %}
+        <div class="mb-2">
+          {% for hashtag in thread.hashtags.all %}
+          <a href="{% url 'hashtag' hashtag.tag %}" class="badge modern-hashtag">#{{ hashtag.tag }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="modern-thread-footer d-flex justify-content-between align-items-center">
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="modern-action-btn like-btn {% if user in thread.likes.all %}active{% endif %}" data-thread-id="{{ thread.id }}" data-action="like">
+            <i class="bi bi-heart"></i> <span class="like-count">{{ thread.likes.count }}</span>
+          </button>
+          <a href="#reply" class="modern-action-btn comment-btn">
+            <i class="bi bi-chat"></i> <span>{{ thread.comments.count }}</span>
+          </a>
+          <a href="{% url 'repost' thread.id %}" class="modern-action-btn repost-btn">
+            <i class="bi bi-arrow-repeat"></i> <span>{{ thread.reposts.count }}</span>
+          </a>
+          <button type="button" class="modern-action-btn share-btn" data-thread-url="{{ request.build_absolute_uri|cut:request.get_full_path }}thread/{{ thread.id }}/">
+            <i class="bi bi-share"></i> Share
+          </button>
+        </div>
+        <div>
+          <small class="text-muted me-2">{{ thread.views }} views</small>
+          <small class="text-muted">{% if thread.updated_at > thread.created_at %}Edited {{ thread.updated_at|date:"M d, Y" }}{% endif %}</small>
+        </div>
+      </div>
+    </div>
+    <!-- Reply Form -->
+    <div class="modern-reply-form-card mb-4" id="reply">
+      <form method="post" action="{% url 'thread_reply' thread.id %}" class="modern-reply-form">
+        {% csrf_token %}
+        <div class="d-flex align-items-start">
+          <img src="{{ user.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="modern-reply-avatar me-3" width="40" height="40" alt="{{ user.username }}">
+          <div class="flex-grow-1">
+            <textarea name="content" id="id_content" rows="2" class="modern-reply-textarea" placeholder="Write a reply...">{{ reply_form.content.value|default_if_none:'' }}</textarea>
+            {% if reply_form.content.errors %}
+            <div class="text-danger mt-2" style="font-size: 0.95rem;">
+              {{ reply_form.content.errors }}
+            </div>
+            {% endif %}
+          </div>
+          <button type="submit" class="modern-reply-btn ms-2">Post</button>
+        </div>
+      </form>
+    </div>
+    <!-- Comments/Replies -->
+    <h4 class="mb-3 ms-1">Replies ({{ replies.count }})</h4>
+    {% for reply in replies %}
+    <div class="modern-reply-card {% if reply.parent %}modern-nested-reply{% endif %}" id="reply-{{ reply.id }}">
+      <div class="d-flex align-items-start">
+        <img src="{{ reply.author.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="modern-reply-avatar me-3" width="36" height="36" alt="{{ reply.author.username }}">
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center mb-1">
+            <span class="fw-bold modern-reply-username">@{{ reply.author.username }}</span>
+            <span class="text-muted small ms-2">{{ reply.created_at|date:"M d, Y" }}</span>
+            {% if reply.author == user %}
+            <div class="ms-auto dropdown">
+              <button class="modern-icon-btn" type="button" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{% url 'edit_reply' reply.id %}">Edit</a></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'delete_reply' reply.id %}">Delete</a></li>
+              </ul>
+            </div>
+            {% endif %}
+          </div>
+          <div class="modern-reply-content">{{ reply.content }}</div>
+          <div class="d-flex align-items-center gap-2 mt-2">
+            <button class="modern-reply-like-btn comment-like-btn {% if user in reply.like_set.all %}active{% endif %}" data-comment-id="{{ reply.id }}">
+              <i class="bi bi-heart"></i> <span class="comment-like-count">{{ reply.like_set.count }}</span>
+            </button>
+            {% if reply.updated_at > reply.created_at %}
+            <small class="text-muted ms-2">Edited {{ reply.updated_at|date:"M d, Y" }}</small>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="modern-reply-card text-center">
+      <div class="p-3">
+        <p class="mb-0">No replies yet. Be the first to reply!</p>
+      </div>
+    </div>
+    {% endfor %}
+    <!-- Pagination for comments -->
+    {% if replies.has_other_pages %}
+    <nav aria-label="Comment pagination">
+      <ul class="pagination justify-content-center">
+        {% if replies.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ replies.previous_page_number }}">Previous</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Previous</span>
+        </li>
+        {% endif %}
+        {% for i in replies.paginator.page_range %}
+        {% if replies.number == i %}
+        <li class="page-item active">
+          <span class="page-link">{{ i }}</span>
+        </li>
+        {% else %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+        {% if replies.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ replies.next_page_number }}">Next</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Next</span>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Like functionality with AJAX for thread_detail.html
+if (typeof window !== 'undefined') {
+    document.querySelectorAll('[data-action="like"]').forEach(button => {
+        button.addEventListener('click', function() {
+            const threadId = this.getAttribute('data-thread-id');
+            fetch(`/thread/${threadId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.liked) {
+                    this.classList.add('active');
+                } else {
+                    this.classList.remove('active');
+                }
+                this.querySelector('.like-count').textContent = data.like_count || data.likes_count;
+            });
+        });
+    });
+    // Reply like AJAX
+    document.querySelectorAll('.comment-like-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const commentId = this.getAttribute('data-comment-id');
+            fetch(`/reply/${commentId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.liked) {
+                    this.classList.add('active');
+                } else {
+                    this.classList.remove('active');
+                }
+                this.querySelector('.comment-like-count').textContent = data.likes_count;
+            });
+        });
+    });
+    // Share button copy-to-clipboard
+    document.querySelectorAll('.share-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const url = this.getAttribute('data-thread-url');
+            navigator.clipboard.writeText(url).then(() => {
+                this.textContent = 'Copied!';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="bi bi-share"></i> Share';
+                }, 1200);
+            });
+        });
+    });
+}
+// Force scroll to anchor after page load (in case of JS/CSS interference)
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.hash) {
+        var el = document.getElementById(window.location.hash.substring(1));
+        if (el) {
+            el.scrollIntoView({behavior: 'smooth', block: 'center'});
+            el.classList.add('highlight-reply');
+        }
+    }
+});
+</script>
+<style>
+body {
+  background: #f7f8fa !important;
+}
+.modern-thread-card {
+  background: #fff;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 24px #0001;
+  padding: 2rem 2rem 1.5rem 2rem;
+  border: none;
+}
+.modern-thread-header {
+  background: #f5f7fa;
+  color: #222;
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding: 1.5rem 2rem 1.2rem 2rem;
+  margin: -2rem -2rem 1.5rem -2rem;
+  box-shadow: 0 2px 8px #b0b8c133;
+  border-bottom: 1px solid #e6eaf0;
+}
+.modern-thread-avatar {
+  border: 3px solid #e6eaf0;
+  box-shadow: 0 2px 8px #b0b8c122;
+  object-fit: cover;
+}
+.modern-thread-username {
+  font-size: 1.2rem;
+  color: #222;
+}
+.modern-icon-btn {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 1.3rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.modern-icon-btn:hover {
+  background: #e6eaf0;
+}
+.modern-thread-body {
+  padding-bottom: 0.5rem;
+}
+.modern-thread-content {
+  font-size: 1.18rem;
+  line-height: 1.7;
+  color: #222;
+  margin-bottom: 0.5rem;
+  word-break: break-word;
+}
+.modern-thread-media {
+  margin-bottom: 0.5rem;
+}
+.modern-thread-media-img {
+  max-height: 350px;
+  object-fit: cover;
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px #b0b8c111;
+}
+.modern-hashtag {
+  background: #e6eaf0;
+  color: #007bff;
+  border-radius: 1rem;
+  font-weight: 500;
+  padding: 0.3em 1em;
+  font-size: 1rem;
+  margin-right: 0.3em;
+  text-decoration: none;
+}
+.modern-hashtag:hover {
+  background: #007bff;
+  color: #fff;
+}
+.modern-thread-footer {
+  border-top: 1px solid #e6eaf0;
+  padding-top: 1.2rem;
+  margin-top: 1.2rem;
+}
+.modern-action-btn {
+  background: #f5f7fa;
+  border: none;
+  color: #007bff;
+  border-radius: 999px;
+  padding: 0.45em 1.1em;
+  font-size: 1.05rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  box-shadow: 0 1px 4px #b0b8c111;
+}
+.modern-action-btn i {
+  font-size: 1.2em;
+}
+.modern-action-btn:hover, .modern-action-btn.active {
+  background: #007bff;
+  color: #fff !important;
+  box-shadow: 0 2px 8px #007bff33;
+}
+.modern-reply-form-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 8px #b0b8c122;
+  padding: 1.2rem 1.5rem;
+}
+.modern-reply-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.modern-reply-avatar {
+  border: 2px solid #e6eaf0;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.modern-reply-textarea {
+  width: 100%;
+  border: none;
+  border-radius: 1.25rem;
+  background: #f5f7fa;
+  padding: 1rem 1.2rem;
+  font-size: 1.08rem;
+  min-height: 48px;
+  resize: vertical;
+  box-shadow: 0 1px 4px #b0b8c111;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+.modern-reply-textarea:focus {
+  outline: none;
+  border: 2px solid #007bff;
+  box-shadow: 0 2px 8px #007bff33;
+  background: #fff;
+}
+.modern-reply-btn {
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.6em 1.6em;
+  font-size: 1.1rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px #007bff22;
+  transition: background 0.18s, box-shadow 0.18s;
+}
+.modern-reply-btn:hover {
+  background: #0056b3;
+  color: #fff;
+  box-shadow: 0 4px 16px #007bff33;
+}
+.modern-reply-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 8px #b0b8c111;
+  margin-bottom: 1.2rem;
+  padding: 1.2rem 1.5rem;
+  border-left: 5px solid #e6eaf0;
+  transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
+}
+.modern-reply-card:target, .highlight-reply {
+  border-left: 5px solid #007bff;
+  box-shadow: 0 4px 24px #007bff33;
+  background: #e6f0ff !important;
+  animation: highlightFade 2s;
+}
+@keyframes highlightFade {
+  0% { background: #cce4ff; }
+  100% { background: #e6f0ff; }
+}
+.modern-nested-reply {
+  background: #f5f7fa;
+  border-left: 5px solid #b0b8c199;
+}
+.modern-reply-username {
+  font-size: 1.05rem;
+  color: #007bff;
+}
+.modern-reply-content {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 0.2rem;
+}
+.modern-reply-like-btn {
+  background: none;
+  border: none;
+  color: #888;
+  border-radius: 50%;
+  padding: 0.35em 0.6em;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  transition: background 0.18s, color 0.18s;
+}
+.modern-reply-like-btn.active, .modern-reply-like-btn:hover {
+  background: #007bff;
+  color: #fff !important;
+}
+</style>
+{% endblock %}

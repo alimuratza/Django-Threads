@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load thread_extras %}
+
+{% block title %}Explore | Threads{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/threads-app.css' %}">
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+<link rel="stylesheet" href="{% static 'css/settings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <!-- Header Card -->
+            <div class="notification-header-card mb-4 p-4 rounded-4 shadow-sm d-flex align-items-center gap-3">
+                <div class="notification-icon-wrapper">
+                    <i class="bi bi-compass-fill fs-2 text-primary"></i>
+                </div>
+                <div>
+                    <h2 class="mb-1 fw-bold">Explore</h2>
+                    <p class="mb-0 text-muted">Discover trending topics, users, and communities</p>
+                </div>
+            </div>
+            <div class="row">
+                <!-- Left Sidebar -->
+                <div class="col-md-3 d-none d-md-block">
+                    <div class="sidebar-card mb-3 p-3">
+                        <h5 class="mb-2 fw-bold">Trending Topics</h5>
+                        <div class="trending-list">
+                            {% for hashtag in trending_hashtags %}
+                            <a href="{% url 'hashtag-threads' hashtag.tag %}" class="trending-item d-flex justify-content-between align-items-center mb-2">
+                                <strong>#{{ hashtag.tag }}</strong>
+                                <span class="trending-count">{{ hashtag.thread_count }}</span>
+                            </a>
+                            {% empty %}
+                            <div class="empty-state">
+                                <i class="bi bi-hash"></i>
+                                <h6>No trending topics</h6>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="sidebar-card p-3">
+                        <h5 class="mb-2 fw-bold">Popular Users</h5>
+                        <div class="suggestions-list">
+                            {% for popular_user in popular_users %}
+                            <div class="suggestion-item d-flex align-items-center justify-content-between p-2 rounded-3 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <a href="{% url 'profile' popular_user.username %}" class="text-decoration-none">
+                                        <img src="{{ popular_user.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="rounded-circle me-2 user-avatar" width="40" height="40" alt="{{ popular_user.username }}" style="object-fit: cover;">
+                                    </a>
+                                    <div class="ms-2">
+                                        <a href="{% url 'profile' popular_user.username %}" class="text-decoration-none text-dark">
+                                            <h6 class="mb-0 fw-bold">{{ popular_user.username }}</h6>
+                                        </a>
+                                        <small class="text-muted d-block">{{ popular_user.profile.bio|truncatechars:30 }}</small>
+                                        <small class="text-muted">{{ popular_user.follower_count }} followers</small>
+                                    </div>
+                                </div>
+                                {% if user != popular_user and not popular_user|is_followed:user %}
+                                <form method="post" action="{% url 'follow_user' popular_user.username %}" class="ms-2">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm follow-btn rounded-pill px-3">Follow</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            {% empty %}
+                            <div class="empty-state">
+                                <i class="bi bi-person"></i>
+                                <h6>No popular users found</h6>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <!-- Main Content -->
+                <div class="col-md-9">
+                    <!-- Explore Tabs -->
+                    <div class="notification-tabs-card mb-4 rounded-4 shadow-sm overflow-hidden">
+                        <ul class="nav nav-pills nav-fill p-3 bg-light" id="exploreTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link rounded-pill {% if active_tab == 'trending' %}active{% endif %}" href="{% url 'explore' %}?tab=trending">
+                                    <i class="bi bi-graph-up-arrow me-2"></i>Trending
+                                </a>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link rounded-pill {% if active_tab == 'discover' %}active{% endif %}" href="{% url 'explore' %}?tab=discover">
+                                    <i class="bi bi-stars me-2"></i>Discover
+                                </a>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link rounded-pill {% if active_tab == 'news' %}active{% endif %}" href="{% url 'explore' %}?tab=news">
+                                    <i class="bi bi-newspaper me-2"></i>News
+                                </a>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link rounded-pill {% if active_tab == 'sports' %}active{% endif %}" href="{% url 'explore' %}?tab=sports">
+                                    <i class="bi bi-trophy me-2"></i>Sports
+                                </a>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link rounded-pill {% if active_tab == 'entertainment' %}active{% endif %}" href="{% url 'explore' %}?tab=entertainment">
+                                    <i class="bi bi-film me-2"></i>Entertainment
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mb-4">
+                        <h4 class="fw-bold">
+                            {% if active_tab == 'trending' %}Trending Now{% elif active_tab == 'discover' %}Discover New Content{% elif active_tab == 'news' %}News{% elif active_tab == 'sports' %}Sports{% elif active_tab == 'entertainment' %}Entertainment{% endif %}
+                        </h4>
+                        <p class="text-muted">
+                            {% if active_tab == 'trending' %}See what's trending across Threads right now. Join the conversation!{% elif active_tab == 'discover' %}Discover new users, hashtags, and communities tailored for you.{% elif active_tab == 'news' %}Stay updated with the latest news threads and discussions.{% elif active_tab == 'sports' %}Catch up on sports highlights, live scores, and fan threads.{% elif active_tab == 'entertainment' %}Explore entertainment news, celebrity updates, and viral moments.{% endif %}
+                        </p>
+                    </div>
+                    <!-- Featured Thread (only on trending tab) -->
+                    {% if active_tab == 'trending' and featured_thread %}
+                    <div class="threads-card mb-4 p-0 shadow-sm rounded-4 border-0">
+                        <div class="card-header bg-white border-0 d-flex align-items-center">
+                            <img src="{{ featured_thread.author.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="rounded-circle me-2" width="40" height="40" alt="{{ featured_thread.author.username }}">
+                            <div>
+                                <h6 class="mb-0">{{ featured_thread.author.username }}</h6>
+                                <small class="text-muted">{{ featured_thread.created_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2" style="font-size:1.1rem;">{{ featured_thread.content }}</p>
+                            {% if featured_thread.media %}
+                            {% with ext=featured_thread.media.url|lower|slice:"-4:" %}
+                                {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+                                    <img src="{{ featured_thread.media.url }}" class="img-fluid rounded mb-2" style="max-height:320px;object-fit:cover;">
+                                {% elif featured_thread.media.url|lower|slice:"-5:" == '.jpeg' %}
+                                    <img src="{{ featured_thread.media.url }}" class="img-fluid rounded mb-2" style="max-height:320px;object-fit:cover;">
+                                {% else %}
+                                    <video src="{{ featured_thread.media.url }}" class="img-fluid rounded mb-2" style="max-height:320px;object-fit:cover;" controls></video>
+                                {% endif %}
+                            {% endwith %}
+                            {% endif %}
+                            <div class="mt-3">
+                                <a href="{% url 'thread_detail' featured_thread.id %}" class="btn btn-primary rounded-pill">View Thread</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <!-- Threads List -->
+                    {% for thread in threads %}
+                    <div class="threads-card mb-4 p-0 shadow-sm rounded-4 border-0" style="background:#fff; box-shadow:0 2px 8px #0001;">
+                        <div class="card-header bg-white d-flex align-items-center border-0 position-relative">
+                            <img src="{{ thread.author.profile.avatar.url|default:'/media/profile_images/default.png' }}" class="rounded-circle me-2" width="40" height="40" alt="{{ thread.author.username }}" style="cursor:pointer; object-fit:cover;" onclick="window.location.href='{% url 'profile' thread.author.username %}'">
+                            <div>
+                                <h6 class="mb-0 d-inline-block">{{ thread.author.username }}</h6>
+                                {% if user != thread.author and not thread.author|is_followed:user %}
+                                <form method="post" action="{% url 'follow_user' thread.author.username %}" class="d-inline ms-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">Follow</button>
+                                </form>
+                                {% endif %}
+                                <br><small class="text-muted">{{ thread.created_at|date:"M d, Y" }}</small>
+                            </div>
+                            {% if user == thread.author %}
+                            <div class="dropdown ms-auto position-absolute top-0 end-0 mt-2 me-2">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{% url 'edit_thread' thread.id %}">Edit</a></li>
+                                    <li><a class="dropdown-item text-danger" href="{% url 'delete_thread' thread.id %}">Delete</a></li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2" style="font-size:1.1rem;">{{ thread.content }}</p>
+                            {% if thread.media %}
+                            {% with ext=thread.media.url|lower|slice:"-4:" %}
+                                {% if ext == '.jpg' or ext == '.png' or ext == '.gif' %}
+                                    <img src="{{ thread.media.url }}" class="img-fluid rounded mb-2" style="max-height:320px;object-fit:cover;">
+                                {% elif thread.media.url|lower|slice:"-5:" == '.jpeg' %}
+                                    <img src="{{ thread.media.url }}" class="img-fluid rounded mb-2" style="max-height:320px;object-fit:cover;">
+                                {% else %}
+                                    <video src="{{ thread.media.url }}" class="img-fluid rounded mb-2" style="max-height:320px;object-fit:cover;" controls></video>
+                                {% endif %}
+                            {% endwith %}
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-white border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="btn-group gap-2 flex-wrap">
+                                    <button type="button" class="btn btn-sm {% if user in thread.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill px-3 d-flex align-items-center" data-thread-id="{{ thread.id }}" data-action="like">
+                                        <i class="bi bi-heart me-1"></i> <span class="like-count">{{ thread.likes.count }}</span>
+                                    </button>
+                                    <a href="{% url 'thread_detail' thread.id %}#reply" class="btn btn-sm btn-outline-primary rounded-pill px-3 d-flex align-items-center">
+                                        <i class="bi bi-chat me-1"></i> <span>{{ thread.comments.count }}</span>
+                                    </a>
+                                    <a href="{% url 'repost' thread.id %}" class="btn btn-sm btn-outline-success rounded-pill px-3 d-flex align-items-center">
+                                        <i class="bi bi-arrow-repeat me-1"></i> <span>{{ thread.reposts.count }}</span>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 share-btn" data-thread-url="{{ request.build_absolute_uri|cut:request.get_full_path }}thread/{{ thread.id }}/">
+                                        <i class="bi bi-share me-1"></i> Share
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="threads-card mb-4">
+                        <div class="card-body text-center">
+                            <p class="mb-0">No threads to display. Try a different tab or check back later!</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <!-- Pagination -->
+                    {% if threads.has_other_pages %}
+                    <nav aria-label="Thread pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if threads.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ threads.previous_page_number }}&tab={{ active_tab }}">Previous</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+                            {% endif %}
+                            {% for num in threads.paginator.page_range %}
+                            <li class="page-item {% if threads.number == num %}active{% endif %}">
+                                <a class="page-link" href="?page={{ num }}&tab={{ active_tab }}">{{ num }}</a>
+                            </li>
+                            {% endfor %}
+                            {% if threads.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ threads.next_page_number }}&tab={{ active_tab }}">Next</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hidden CSRF token for AJAX -->
+<form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Like thread functionality with AJAX (robust CSRF)
+    document.querySelectorAll('[data-action="like"]').forEach(button => {
+        button.addEventListener('click', function() {
+            const threadId = this.getAttribute('data-thread-id');
+            // Always get CSRF token from the hidden form
+            const csrfToken = document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+            fetch(`/thread/${threadId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => {
+                if (data.liked) {
+                    this.classList.remove('btn-outline-danger');
+                    this.classList.add('btn-danger');
+                } else {
+                    this.classList.remove('btn-danger');
+                    this.classList.add('btn-outline-danger');
+                }
+                this.querySelector('.like-count').textContent = data.like_count || data.likes_count;
+            })
+            .catch(err => {
+                alert('Error: ' + err.message + '\nIf you are logged out, please log in again.');
+            });
+        });
+    });
+    // Share button copy-to-clipboard
+    document.querySelectorAll('.share-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const url = this.getAttribute('data-thread-url');
+            navigator.clipboard.writeText(url).then(() => {
+                this.textContent = 'Copied!';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="bi bi-share me-1"></i> Share';
+                }, 1200);
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,839 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Settings{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/settings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <!-- Settings Header -->
+            <div class="settings-header mb-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="header-icon-wrapper">
+                        <i class="bi bi-gear-fill fs-1 text-primary"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-1 fw-bold">Settings</h2>
+                        <p class="mb-0 text-muted">Manage your account preferences and privacy</p>
+                </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Settings Navigation -->
+                <div class="col-12 col-lg-3 mb-4">
+                    <div class="settings-nav-card">
+                        <div class="nav-header">
+                            <h6 class="mb-0 fw-bold">Settings Menu</h6>
+                        </div>
+                        <div class="nav-list">
+                            <a href="#account" class="nav-item active">
+                                <div class="nav-icon">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Account</span>
+                                    <span class="nav-subtitle">Profile & preferences</span>
+                                </div>
+                                <div class="nav-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </a>
+                            <a href="#privacy" class="nav-item">
+                                <div class="nav-icon">
+                                    <i class="bi bi-shield-lock"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Privacy</span>
+                                    <span class="nav-subtitle">Control your visibility</span>
+                                </div>
+                                <div class="nav-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </a>
+                            <a href="#notifications" class="nav-item">
+                                <div class="nav-icon">
+                                    <i class="bi bi-bell"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Notifications</span>
+                                    <span class="nav-subtitle">Manage alerts</span>
+                                </div>
+                                <div class="nav-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </a>
+                            <a href="#security" class="nav-item">
+                                <div class="nav-icon">
+                                    <i class="bi bi-key"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Security</span>
+                                    <span class="nav-subtitle">Password & safety</span>
+                                </div>
+                                <div class="nav-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </a>
+                            <a href="#appearance" class="nav-item">
+                                <div class="nav-icon">
+                                    <i class="bi bi-palette"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Appearance</span>
+                                    <span class="nav-subtitle">Theme & display</span>
+                                </div>
+                                <div class="nav-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </a>
+                </div>
+            </div>
+        </div>
+
+                <!-- Settings Content -->
+                <div class="col-12 col-lg-9">
+            <div class="tab-content">
+                <!-- Account Settings -->
+                <div class="tab-pane fade show active" id="account">
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="bi bi-person-circle"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">Account Settings</h4>
+                                        <p class="mb-0 text-muted">Update your profile information and preferences</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="settings-form">
+                                    <form method="post" action="{% url 'settings' %}" id="accountForm">
+                            {% csrf_token %}
+                                        <div class="account-options">
+                                            <div class="account-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-shield-check"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Password Reset Enabled</h6>
+                                                        <p>Allow password reset via email</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_password_reset_enabled" name="password_reset_enabled" {% if form.password_reset_enabled.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_password_reset_enabled"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="account-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-key"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Passkey Enabled</h6>
+                                                        <p>Enable passkey authentication</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_passkey_enabled" name="passkey_enabled" {% if form.passkey_enabled.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_passkey_enabled"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="account-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-phone"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Two-Factor Authentication</h6>
+                                                        <p>Add an extra layer of security</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_two_factor_auth" name="two_factor_auth" {% if form.two_factor_auth.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_two_factor_auth"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button type="submit" class="btn btn-primary rounded-pill">
+                                                <i class="bi bi-check-lg me-2"></i>Save Account Settings
+                                            </button>
+                                        </div>
+                        </form>
+                    </div>
+                </div>
+
+                            <!-- Profile Management Section -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="bi bi-person-gear"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">Profile Management</h4>
+                                        <p class="mb-0 text-muted">Manage your profile information and settings</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="profile-options">
+                                    <div class="profile-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Edit Profile</h6>
+                                                <p>Update your profile information and avatar</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-action">
+                                            <a href="{% url 'profile' user.username %}" class="btn btn-outline-primary rounded-pill">
+                                                <i class="bi bi-pencil me-2"></i>Edit Profile
+                                            </a>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="profile-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-shield-lock"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Change Password</h6>
+                                                <p>Update your account password</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-action">
+                                            <a href="{% url 'password_change' %}" class="btn btn-outline-primary rounded-pill">
+                                                <i class="bi bi-key me-2"></i>Change Password
+                                            </a>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="profile-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-person-badge"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Change Username</h6>
+                                                <p>Update your username (limited changes)</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-action">
+                                            <button class="btn btn-outline-secondary rounded-pill" disabled>
+                                                <i class="bi bi-clock me-2"></i>Coming Soon
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Switch Account Section -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">Switch Account</h4>
+                                        <p class="mb-0 text-muted">Quickly switch between your accounts</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="account-switcher">
+                                    {% if request.session.previous_accounts %}
+                                        <div class="account-list">
+                                            {% for acc in request.session.previous_accounts %}
+                                                <div class="account-item {% if request.user.username == acc.username %}active{% endif %}">
+                                                    <a href="{% url 'switch_account' %}?username={{ acc.username }}" class="account-link">
+                                                        <div class="account-avatar">
+                                                            <img src="{{ acc.avatar_url|default:'/media/profile_images/default.png' }}" alt="{{ acc.username }}">
+                                                            {% if request.user.username == acc.username %}
+                                                                <div class="active-indicator">
+                                                                    <i class="bi bi-check-circle-fill"></i>
+                                                                </div>
+                                                            {% endif %}
+                                                        </div>
+                                                        <div class="account-info">
+                                                            <h6 class="account-name">{{ acc.username }}</h6>
+                                                            <span class="account-status">
+                                                                {% if request.user.username == acc.username %}
+                                                                    Current Account
+                                                                {% else %}
+                                                                    Click to switch
+                                                                {% endif %}
+                                                            </span>
+                                                        </div>
+                                                        <div class="account-action">
+                                                            <i class="bi bi-chevron-right"></i>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="empty-state">
+                                            <div class="empty-icon">
+                                                <i class="bi bi-people"></i>
+                                            </div>
+                                            <h6>No Previous Accounts</h6>
+                                            <p class="text-muted">You haven't logged into other accounts yet</p>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="add-account-section">
+                                        <a href="{% url 'logout_and_save_account' %}" class="btn btn-outline-primary rounded-pill w-100">
+                                            <i class="bi bi-plus-circle me-2"></i>Add New Account
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                <!-- Privacy Settings -->
+                <div class="tab-pane fade" id="privacy">
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="bi bi-shield-lock"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">Privacy Settings</h4>
+                                        <p class="mb-0 text-muted">Control who can see your content and activity</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="settings-form">
+                                    <form method="post" action="{% url 'settings' %}" id="privacyForm">
+                            {% csrf_token %}
+                                        <div class="privacy-options">
+                                            <div class="privacy-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-lock"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Private Account</h6>
+                                                        <p>Only approved followers can see your posts</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_private_account" name="private_account" {% if form.private_account.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_private_account"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="privacy-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-activity"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Show Activity Status</h6>
+                                                        <p>Let others see when you're active</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_show_activity" name="show_activity" {% if form.show_activity.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_show_activity"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button type="submit" class="btn btn-primary rounded-pill">
+                                                <i class="bi bi-check-lg me-2"></i>Save Privacy Settings
+                                            </button>
+                                        </div>
+                        </form>
+                    </div>
+                </div>
+                        </div>
+
+                <!-- Notification Settings -->
+                <div class="tab-pane fade" id="notifications">
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="bi bi-bell"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">Notification Settings</h4>
+                                        <p class="mb-0 text-muted">Choose what notifications you want to receive</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="settings-form">
+                                    <form method="post" action="{% url 'settings' %}" id="notificationForm">
+                            {% csrf_token %}
+                                        <div class="notification-options">
+                                            <div class="notification-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-envelope"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Email Notifications</h6>
+                                                        <p>Receive notifications via email</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_email_notifications" name="email_notifications" {% if form.email_notifications.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_email_notifications"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="notification-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-heart"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Like Notifications</h6>
+                                                        <p>Get notified when someone likes your posts</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_notify_likes" name="notify_likes" {% if form.notify_likes.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_notify_likes"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="notification-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-chat"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Reply Notifications</h6>
+                                                        <p>Get notified when someone replies to your posts</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_notify_replies" name="notify_replies" {% if form.notify_replies.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_notify_replies"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="notification-option">
+                                                <div class="option-content">
+                                                    <div class="option-icon">
+                                                        <i class="bi bi-person-plus"></i>
+                                                    </div>
+                                                    <div class="option-info">
+                                                        <h6>Follow Notifications</h6>
+                                                        <p>Get notified when someone follows you</p>
+                                                    </div>
+                                                </div>
+                                                <div class="option-control">
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" class="form-check-input" id="id_notify_follows" name="notify_follows" {% if form.notify_follows.value %}checked{% endif %}>
+                                                        <label class="form-check-label" for="id_notify_follows"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button type="submit" class="btn btn-primary rounded-pill">
+                                                <i class="bi bi-check-lg me-2"></i>Save Notification Settings
+                                            </button>
+                                        </div>
+                        </form>
+                    </div>
+                </div>
+                        </div>
+
+                <!-- Security Settings -->
+                <div class="tab-pane fade" id="security">
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="bi bi-key"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">Security Settings</h4>
+                                        <p class="mb-0 text-muted">Keep your account secure and protected</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="security-options">
+                                    <div class="security-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-shield-check"></i>
+                                            </div>
+                                            <div class="option-info">
+                            <h6>Change Password</h6>
+                                                <p>Update your password to keep your account secure</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-action">
+                                            <a href="{% url 'password_change' %}" class="btn btn-outline-primary rounded-pill">
+                                                <i class="bi bi-arrow-right me-2"></i>Change Password
+                                            </a>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="security-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-device-hdd"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Active Sessions</h6>
+                                                <p>View and manage your active login sessions</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-action">
+                                            <button class="btn btn-outline-secondary rounded-pill" disabled>
+                                                <i class="bi bi-clock me-2"></i>Coming Soon
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="security-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-trash"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Delete Account</h6>
+                                                <p>Permanently delete your account and all data</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-action">
+                                            <button class="btn btn-outline-danger rounded-pill" disabled>
+                                                <i class="bi bi-exclamation-triangle me-2"></i>Delete Account
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Appearance Settings -->
+                        <div class="tab-pane fade" id="appearance">
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="bi bi-palette"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-1">Appearance Settings</h4>
+                                        <p class="mb-0 text-muted">Customize your viewing experience</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="appearance-options">
+                                    <div class="appearance-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-moon-stars"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Dark Mode</h6>
+                                                <p>Switch between light and dark themes</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-control">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="darkModeToggle">
+                                                <label class="form-check-label" for="darkModeToggle"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="appearance-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-fonts"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Font Size</h6>
+                                                <p>Adjust text size for better readability</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-control">
+                                            <select class="form-select" id="fontSizeSelect">
+                                                <option value="small">Small</option>
+                                                <option value="medium" selected>Medium</option>
+                                                <option value="large">Large</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="appearance-option">
+                                        <div class="option-content">
+                                            <div class="option-icon">
+                                                <i class="bi bi-eye"></i>
+                                            </div>
+                                            <div class="option-info">
+                                                <h6>Reduced Motion</h6>
+                                                <p>Minimize animations and transitions</p>
+                                            </div>
+                                        </div>
+                                        <div class="option-control">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="reducedMotionToggle">
+                                                <label class="form-check-label" for="reducedMotionToggle"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Section -->
+<div class="container-fluid mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="logout-section">
+                <div class="logout-card">
+                    <div class="logout-content">
+                        <div class="logout-icon">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </div>
+                        <div class="logout-info">
+                            <h6>Sign Out</h6>
+                            <p class="text-muted">Log out of your current session</p>
+                        </div>
+                    </div>
+                    <div class="logout-action">
+                        <form method="post" action="{% url 'logout_and_save_account' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger rounded-pill">
+                                <i class="bi bi-box-arrow-right me-2"></i>Log Out
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Custom tab system
+    const navItems = document.querySelectorAll('.nav-item');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    
+    function showTab(targetId) {
+        // Hide all tab panes
+        tabPanes.forEach(pane => {
+            pane.classList.remove('show', 'active');
+        });
+        
+        // Remove active class from all nav items
+        navItems.forEach(nav => nav.classList.remove('active'));
+        
+        // Show target tab pane
+        const targetPane = document.querySelector(targetId);
+        if (targetPane) {
+            targetPane.classList.add('show', 'active');
+        }
+        
+        // Add active class to clicked nav item
+        const activeNav = document.querySelector(`.nav-item[href="${targetId}"]`);
+        if (activeNav) {
+            activeNav.classList.add('active');
+        }
+    }
+    
+    // Add click handlers to nav items
+    navItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            showTab(targetId);
+            
+            // Update URL hash
+            if (targetId) {
+                window.location.hash = targetId;
+            }
+        });
+    });
+    
+    // Handle URL hash for direct navigation
+    if (window.location.hash) {
+        showTab(window.location.hash);
+    }
+    
+    // Dark mode toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    if (darkModeToggle) {
+        darkModeToggle.addEventListener('change', function() {
+            document.body.classList.toggle('dark-mode', this.checked);
+            localStorage.setItem('darkMode', this.checked);
+        });
+        
+        // Load saved preference
+        const savedDarkMode = localStorage.getItem('darkMode');
+        if (savedDarkMode === 'true') {
+            darkModeToggle.checked = true;
+            document.body.classList.add('dark-mode');
+        }
+    }
+    
+    // Font size selector
+    const fontSizeSelect = document.getElementById('fontSizeSelect');
+    if (fontSizeSelect) {
+        fontSizeSelect.addEventListener('change', function() {
+            document.documentElement.setAttribute('data-font-size', this.value);
+            localStorage.setItem('fontSize', this.value);
+        });
+        
+        // Load saved preference
+        const savedFontSize = localStorage.getItem('fontSize');
+        if (savedFontSize) {
+            fontSizeSelect.value = savedFontSize;
+            document.documentElement.setAttribute('data-font-size', savedFontSize);
+        }
+    }
+    
+    // Reduced motion toggle
+    const reducedMotionToggle = document.getElementById('reducedMotionToggle');
+    if (reducedMotionToggle) {
+        reducedMotionToggle.addEventListener('change', function() {
+            document.documentElement.setAttribute('data-reduced-motion', this.checked);
+            localStorage.setItem('reducedMotion', this.checked);
+        });
+        
+        // Load saved preference
+        const savedReducedMotion = localStorage.getItem('reducedMotion');
+        if (savedReducedMotion === 'true') {
+            reducedMotionToggle.checked = true;
+            document.documentElement.setAttribute('data-reduced-motion', 'true');
+        }
+    }
+    
+    // Form submission feedback
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function() {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Saving...';
+                submitBtn.disabled = true;
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 2000);
+            }
+        });
+    });
+    
+    // Auto-save for privacy and notification switches
+    const privacyForm = document.getElementById('privacyForm');
+    const notificationForm = document.getElementById('notificationForm');
+    
+    if (privacyForm) {
+        const privacySwitches = privacyForm.querySelectorAll('input[type="checkbox"]');
+        privacySwitches.forEach(switchEl => {
+            switchEl.addEventListener('change', function() {
+                // Auto-save when switch is toggled
+                const formData = new FormData(privacyForm);
+                fetch(privacyForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        // Show success feedback
+                        const submitBtn = privacyForm.querySelector('button[type="submit"]');
+                        if (submitBtn) {
+                            const originalText = submitBtn.innerHTML;
+                            submitBtn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Saved!';
+                            submitBtn.classList.add('btn-success');
+                            submitBtn.classList.remove('btn-primary');
+                            
+                            setTimeout(() => {
+                                submitBtn.innerHTML = originalText;
+                                submitBtn.classList.remove('btn-success');
+                                submitBtn.classList.add('btn-primary');
+                            }, 2000);
+                        }
+                    }
+                }).catch(error => {
+                    console.error('Error saving privacy settings:', error);
+                });
+            });
+        });
+    }
+    
+    if (notificationForm) {
+        const notificationSwitches = notificationForm.querySelectorAll('input[type="checkbox"]');
+        notificationSwitches.forEach(switchEl => {
+            switchEl.addEventListener('change', function() {
+                // Auto-save when switch is toggled
+                const formData = new FormData(notificationForm);
+                fetch(notificationForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        // Show success feedback
+                        const submitBtn = notificationForm.querySelector('button[type="submit"]');
+                        if (submitBtn) {
+                            const originalText = submitBtn.innerHTML;
+                            submitBtn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Saved!';
+                            submitBtn.classList.add('btn-success');
+                            submitBtn.classList.remove('btn-primary');
+                            
+                            setTimeout(() => {
+                                submitBtn.innerHTML = originalText;
+                                submitBtn.classList.remove('btn-success');
+                                submitBtn.classList.add('btn-primary');
+                            }, 2000);
+                        }
+                    }
+                }).catch(error => {
+                    console.error('Error saving notification settings:', error);
+                });
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cookie Policy | Threads{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="threads-card p-0">
+                <div class="bg-primary text-white rounded-top-4 px-4 py-3">
+                    <h1 class="h3 mb-0">Cookie Policy</h1>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">Last Updated: {% now "F j, Y" %}</p>
+                    
+                    <div class="mb-4">
+                        <h5>1. Introduction</h5>
+                        <p>This Cookie Policy explains how Threads ("we", "us", or "our") uses cookies and similar technologies to recognize you when you visit our website and use our services. It explains what these technologies are and why we use them, as well as your rights to control our use of them.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>2. What Are Cookies</h5>
+                        <p>Cookies are small data files that are placed on your computer or mobile device when you visit a website. Cookies are widely used by website owners to make their websites work, or to work more efficiently, as well as to provide reporting information.</p>
+                        
+                        <p>Cookies set by the website owner (in this case, Threads) are called "first-party cookies". Cookies set by parties other than the website owner are called "third-party cookies". Third-party cookies enable third-party features or functionality to be provided on or through the website (e.g., advertising, interactive content, and analytics). The parties that set these third-party cookies can recognize your computer both when it visits the website in question and also when it visits certain other websites.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>3. Why Do We Use Cookies</h5>
+                        <p>We use first-party and third-party cookies for several reasons. Some cookies are required for technical reasons in order for our website to operate, and we refer to these as "essential" or "strictly necessary" cookies. Other cookies also enable us to track and target the interests of our users to enhance the experience on our online properties. Third parties serve cookies through our website for advertising, analytics, and other purposes. This is described in more detail below.</p>
+                        
+                        <div class="table-responsive mt-3">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Type of Cookie</th>
+                                        <th>Purpose</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Essential Cookies</strong></td>
+                                        <td>These cookies are strictly necessary to provide you with services available through our website and to use some of its features, such as access to secure areas. Because these cookies are strictly necessary to deliver the website, you cannot refuse them without impacting how our website functions.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Performance/Analytics Cookies</strong></td>
+                                        <td>These cookies allow us to count visits and traffic sources so we can measure and improve the performance of our site. They help us to know which pages are the most and least popular and see how visitors move around the site. All information these cookies collect is aggregated and therefore anonymous.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Functionality Cookies</strong></td>
+                                        <td>These cookies enable the website to provide enhanced functionality and personalization. They may be set by us or by third-party providers whose services we have added to our pages. If you do not allow these cookies, then some or all of these services may not function properly.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Targeting/Advertising Cookies</strong></td>
+                                        <td>These cookies may be set through our site by our advertising partners. They may be used by those companies to build a profile of your interests and show you relevant advertisements on other sites. They do not store directly personal information but are based on uniquely identifying your browser and internet device.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Social Media Cookies</strong></td>
+                                        <td>These cookies are set by social media services that we have added to the site to enable you to share our content with your friends and networks. They can track your browser across other sites and build up a profile of your interests. This may impact the content and messages you see on other websites you visit.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>4. Specific Cookies We Use</h5>
+                        <p>The specific types of first and third-party cookies served through our website and the purposes they perform are described below:</p>
+                        
+                        <div class="accordion mt-3" id="cookieAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingOne">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                        Essential Cookies
+                                    </button>
+                                </h2>
+                                <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#cookieAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li><strong>threads_session</strong>: This cookie is used to identify you during your session on our platform and maintain your logged-in state.</li>
+                                            <li><strong>csrf_token</strong>: This cookie is used to help protect against Cross-Site Request Forgery attacks.</li>
+                                            <li><strong>cookie_consent</strong>: This cookie remembers your cookie preferences.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingTwo">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                        Analytics Cookies
+                                    </button>
+                                </h2>
+                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#cookieAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li><strong>_ga, _gid, _gat</strong>: These Google Analytics cookies are used to collect information about how visitors use our site. We use the information to compile reports and to help us improve the site.</li>
+                                            <li><strong>threads_analytics</strong>: This cookie helps us understand user engagement with specific features.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingThree">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                        Functionality Cookies
+                                    </button>
+                                </h2>
+                                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#cookieAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li><strong>language</strong>: This cookie remembers your language preference.</li>
+                                            <li><strong>theme</strong>: This cookie remembers your dark/light mode preference.</li>
+                                            <li><strong>notification_prefs</strong>: This cookie stores your notification preferences.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingFour">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                        Advertising Cookies
+                                    </button>
+                                </h2>
+                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#cookieAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li><strong>_fbp</strong>: This Facebook pixel cookie helps us measure the effectiveness of our advertising campaigns.</li>
+                                            <li><strong>ads_prefs</strong>: This cookie stores your advertising preferences.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>5. How Can You Control Cookies</h5>
+                        <p>You have the right to decide whether to accept or reject cookies. You can exercise your cookie preferences by clicking on the appropriate opt-out links provided in the cookie table above.</p>
+                        
+                        <p>You can also set or amend your web browser controls to accept or refuse cookies. If you choose to reject cookies, you may still use our website though your access to some functionality and areas of our website may be restricted. As the means by which you can refuse cookies through your web browser controls vary from browser-to-browser, you should visit your browser's help menu for more information.</p>
+                        
+                        <p>In addition, most advertising networks offer you a way to opt out of targeted advertising. If you would like to find out more information, please visit <a href="http://www.aboutads.info/choices/" target="_blank">http://www.aboutads.info/choices/</a> or <a href="http://www.youronlinechoices.com" target="_blank">http://www.youronlinechoices.com</a>.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>6. Changes to This Cookie Policy</h5>
+                        <p>We may update this Cookie Policy from time to time in order to reflect, for example, changes to the cookies we use or for other operational, legal or regulatory reasons. Please therefore re-visit this Cookie Policy regularly to stay informed about our use of cookies and related technologies.</p>
+                        
+                        <p>The date at the top of this Cookie Policy indicates when it was last updated.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>7. Contact Us</h5>
+                        <p>If you have any questions about our use of cookies or other technologies, please contact us at:</p>
+                        <p>Email: privacy@threads.com<br>
+                        Address: 123 Thread Street, San Francisco, CA 94105</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Cookie Preferences</h5>
+                </div>
+                <div class="card-body">
+                    <p>You can manage your cookie preferences at any time. Your current settings are:</p>
+                    
+                    <form>
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="essentialCookies" checked disabled>
+                            <label class="form-check-label" for="essentialCookies">Essential Cookies (Required)</label>
+                        </div>
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="analyticsCookies" checked>
+                            <label class="form-check-label" for="analyticsCookies">Analytics Cookies</label>
+                        </div>
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="functionalityCookies" checked>
+                            <label class="form-check-label" for="functionalityCookies">Functionality Cookies</label>
+                        </div>
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="advertisingCookies">
+                            <label class="form-check-label" for="advertisingCookies">Advertising Cookies</label>
+                        </div>
+                        <button type="button" class="btn btn-primary w-100">Save Preferences</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Related Policies</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'terms' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-file-text me-3 text-primary"></i>
+                        Terms of Service
+                    </a>
+                    <a href="{% url 'privacy' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-shield-lock me-3 text-primary"></i>
+                        Privacy Policy
+                    </a>
+                    <a href="{% url 'community_guidelines' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="bi bi-people me-3 text-primary"></i>
+                        Community Guidelines
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <p>If you have questions about our Cookie Policy or need assistance managing your preferences, our support team is here to help.</p>
+                    <a href="{% url 'contact' %}" class="btn btn-primary w-100">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
