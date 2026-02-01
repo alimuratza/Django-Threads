@@ -1,8 +1,4 @@
-# Threads - A Social Media Platform
-
-<p align="center">
-  <img src="docs/screenshots/logo.png" alt="Threads Logo" width="200"/>
-</p>
+# 🧵 Threads - A Social Media Platform
 
 A full-featured social media application inspired by Threads/Twitter, built with Django. Features include threaded conversations, user authentication with 2FA, real-time notifications, hashtags, user profiles, and a complete REST API.
 
@@ -27,21 +23,7 @@ A full-featured social media application inspired by Threads/Twitter, built with
 - **REST API**: Full API access with Django REST Framework
 - **Responsive Design**: Mobile-friendly interface
 
-## 📸 Screenshots
-
-### Home Feed
-![Home Feed](docs/screenshots/home.png)
-
-### User Profile
-![Profile](docs/screenshots/profile.png)
-
-### Thread Detail
-![Thread](docs/screenshots/thread.png)
-
-### Explore Page
-![Explore](docs/screenshots/explore.png)
-
-## �️ Tech Stack
+## 🛠️ Tech Stack
 
 - **Backend**: Django 6.0.1
 - **Database**: SQLite (development) / PostgreSQL (production)
@@ -61,8 +43,8 @@ A full-featured social media application inspired by Threads/Twitter, built with
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/django-threads-app.git
-   cd django-threads-app
+   git clone https://github.com/alimuratza/Django-Threads.git
+   cd Django-Threads
    ```
 
 2. **Create and activate virtual environment**
@@ -129,8 +111,6 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'your-email@gmail.com'
-EMAIL_HOST_PASSWORD = 'your-app-password'
 ```
 
 ## 📚 API Documentation
@@ -158,8 +138,6 @@ The REST API is available at `/api/`. Key endpoints include:
 | GET | `/api/users/{username}/threads/` | Get user's threads |
 | POST | `/api/users/{username}/follow/` | Follow a user |
 | POST | `/api/users/{username}/unfollow/` | Unfollow a user |
-| GET | `/api/users/{username}/followers/` | Get user's followers |
-| GET | `/api/users/{username}/following/` | Get user's following |
 
 ### Notifications
 | Method | Endpoint | Description |
@@ -167,23 +145,13 @@ The REST API is available at `/api/`. Key endpoints include:
 | GET | `/api/notifications/` | List notifications |
 | POST | `/api/notifications/{id}/mark_read/` | Mark as read |
 | POST | `/api/notifications/mark_all_read/` | Mark all as read |
-| GET | `/api/notifications/unread_count/` | Get unread count |
 
 ### Hashtags
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/hashtags/` | List all hashtags |
-| GET | `/api/hashtags/{tag}/` | Get hashtag details |
 | GET | `/api/hashtags/{tag}/threads/` | Get threads by hashtag |
 | GET | `/api/hashtags/trending/` | Get trending hashtags |
-| POST | `/api/hashtags/{tag}/follow/` | Follow a hashtag |
-| POST | `/api/hashtags/{tag}/unfollow/` | Unfollow a hashtag |
-
-### Authentication
-
-The API uses session authentication. Log in via the web interface or use:
-- `/api-auth/login/` - API login page
-- `/api-auth/logout/` - API logout
 
 ## 🧪 Running Tests
 
@@ -200,23 +168,21 @@ python manage.py test Threads.tests --verbosity=2
 ## 📁 Project Structure
 
 ```
-django-threads-app/
+Django-Threads/
 ├── thread/
 │   ├── manage.py
 │   ├── db.sqlite3
 │   ├── requirements.txt
-│   ├── thread/           # Project settings
+│   ├── thread/              # Project settings
 │   │   ├── settings.py
 │   │   ├── urls.py
 │   │   └── wsgi.py
-│   ├── Threads/          # Main app
+│   ├── Threads/             # Main app
 │   │   ├── models.py
 │   │   ├── serializers.py
 │   │   ├── forms.py
-│   │   ├── signals.py
 │   │   ├── urls.py
-│   │   ├── views/        # Modular views
-│   │   │   ├── __init__.py
+│   │   ├── views/           # Modular views
 │   │   │   ├── base.py
 │   │   │   ├── threads.py
 │   │   │   ├── auth.py
@@ -224,28 +190,21 @@ django-threads-app/
 │   │   │   ├── social.py
 │   │   │   ├── replies.py
 │   │   │   └── pages.py
-│   │   ├── api/          # REST API
-│   │   │   ├── __init__.py
+│   │   ├── api/             # REST API
 │   │   │   ├── views.py
 │   │   │   └── urls.py
-│   │   └── tests/        # Unit tests
-│   │       └── __init__.py
-│   ├── templates/        # HTML templates
-│   ├── static/           # CSS, JS, images
-│   └── media/            # User uploads
+│   │   └── tests/           # Unit tests
+│   ├── templates/           # HTML templates
+│   ├── static/              # CSS, JS, images
+│   └── media/               # User uploads
 ├── README.md
 ├── requirements.txt
-└── Procfile              # Heroku deployment
+└── Procfile                 # Heroku deployment
 ```
 
 ## 🚀 Deployment
 
 ### Heroku
-
-1. Create a Heroku app
-2. Add PostgreSQL addon
-3. Set environment variables
-4. Deploy:
 
 ```bash
 heroku login
@@ -255,10 +214,6 @@ git push heroku main
 heroku run python thread/manage.py migrate
 heroku run python thread/manage.py createsuperuser
 ```
-
-### Docker (Coming Soon)
-
-Docker support is planned for future releases.
 
 ## 🤝 Contributing
 
@@ -270,21 +225,13 @@ Docker support is planned for future releases.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
 
 ## 👨‍💻 Author
 
-**Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-
-## 🙏 Acknowledgments
-
-- Django community for the amazing framework
-- Django REST Framework for powerful API tools
-- All contributors and supporters
+**Ali Muratza**
+- GitHub: [@alimuratza](https://github.com/alimuratza)
 
 ---
 
-<p align="center">
-  Made with ❤️ using Django
-</p>
+<p align="center">Made with ❤️ using Django</p>
